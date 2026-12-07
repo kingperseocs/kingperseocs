@@ -243,8 +243,6 @@ def hero():
 
     # Luna
     b.append(luna(48, 75))
-    b.append(f'<g class="in" style="animation-delay:.4s">{ptext("LUNA", 108, 212, 2, WHITE, anchor="middle")}'
-             f'{ptext("LV 99 COMPANION", 108, 232, 1, SKY, anchor="middle")}</g>')
     # speech bubble
     bub = (f'<g class="woof"><rect x="180" y="50" width="96" height="36" fill="{WHITE}"/>'
            f'<rect x="176" y="54" width="4" height="28" fill="{WHITE}"/><rect x="276" y="54" width="4" height="28" fill="{WHITE}"/>'
