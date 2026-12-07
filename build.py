@@ -15,8 +15,8 @@ ICONS = json.loads((ROOT / "icons.json").read_text())  # simple-icons paths (CC0
 # ============================================================ CONTENT (edit me)
 SPOTIFY_URL = "https://open.spotify.com/"  # <- your Spotify profile or playlist
 SONGS = [  # (track, artist, time) - UPPERCASE looks best
-    ("NUMB", "LINKIN PARK", "3:07"),
-    ("ANIMALS", "MARTIN GARRIX", "5:04"),
+    ("IN THE END", "LINKIN PARK", "3:36"),
+    ("SUMMER DAYS", "MARTIN GARRIX", "2:43"),
 ]
 INVENTORY = [
     ("LANGUAGES", [("Go", "GO"), ("Typescript", "TYPESCRIPT"), ("Javascript", "JAVASCRIPT"), ("Php", "PHP"), ("Dart", "DART")]),
