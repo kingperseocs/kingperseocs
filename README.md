@@ -12,11 +12,9 @@ Hey! I'm **Perseo**, a software developer from **Lima, Peru** 🇵🇪. I like b
 - 🤖 &nbsp;I use **AI** in my workflow to move fast without cutting corners.
 - 🐶 &nbsp;Co-op partner: **Luna**, my shih tzu and official code reviewer.
 
-<img alt="Skill stats" src="./assets/stats.svg" width="100%">
-
 <br>
 
-## 🎒 Inventory
+## 🛠️ Tech stack
 
 <img alt="Tech stack: Go, TypeScript, NestJS, Next.js, React, PostgreSQL, Docker and more" src="./assets/inventory.svg" width="100%">
 

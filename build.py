@@ -2,7 +2,7 @@
 
 Usage:  python3 build.py        -> writes ./assets/*.svg
 
-Edit the CONTENT section below (songs, stats, texts) and run it again.
+Edit the CONTENT section below (songs, texts) and run it again.
 """
 import json
 from pathlib import Path
@@ -14,17 +14,9 @@ ICONS = json.loads((ROOT / "icons.json").read_text())  # simple-icons paths (CC0
 
 # ============================================================ CONTENT (edit me)
 SPOTIFY_URL = "https://open.spotify.com/"  # <- your Spotify profile or playlist
-SONGS = [  # <- EXAMPLES: replace with your favourite songs (UPPERCASE looks best)
-    ("TRACK ONE", "ARTIST ONE", "3:41"),
-    ("TRACK TWO", "ARTIST TWO", "4:05"),
-    ("TRACK THREE", "ARTIST THREE", "2:58"),
-    ("TRACK FOUR", "ARTIST FOUR", "3:27"),
-]
-STATS = [  # <- skill bars, 0-20 blocks; adjust to taste
-    ("BACKEND", 17),
-    ("FRONTEND", 15),
-    ("DATABASES", 14),
-    ("DEVOPS", 11),
+SONGS = [  # (track, artist, time) - UPPERCASE looks best
+    ("NUMB", "LINKIN PARK", "3:07"),
+    ("ANIMALS", "MARTIN GARRIX", "5:04"),
 ]
 INVENTORY = [
     ("LANGUAGES", [("Go", "GO"), ("Typescript", "TYPESCRIPT"), ("Javascript", "JAVASCRIPT"), ("Php", "PHP"), ("Dart", "DART")]),
@@ -260,15 +252,6 @@ def hero():
         b.append(f'<rect x="36" y="{ry-4}" width="{W-72}" height="20" fill="{EDGE2 if i % 2 == 0 else PANEL}"/>')
         b.append(ptext(k, 46, ry, 2, BLUE))
         b.append(ptext(v, 170, ry, 2, col, cls="blink" if k == "STATUS" else ""))
-    # XP bar (right)
-    b.append(ptext("XP", 560, 54, 2, BLUE))
-    for i in range(10):
-        if i < 8:  # 80% XP
-            b.append(f'<rect class="xp" x="{590 + i*20}" y="52" width="16" height="16" fill="{BLUE}" style="animation-delay:{0.4 + i*0.12:.2f}s"/>')
-        b.append(f'<rect x="{590 + i*20}" y="52" width="16" height="16" fill="none" stroke="{EDGE}"/>')
-    b.append(ptext("NEXT: GO + AWS", 590, 78, 1, MUTED))
-    b.append(ptext("MAIN: GO · TS", 560, 98, 2, WHITE))
-    b.append(ptext("GUILD: GITHUB", 560, 120, 2, WHITE))
     b.append("</g>")
 
     # Luna
@@ -293,32 +276,10 @@ def hero():
     css = LUNA_CSS + """
   .star{animation:tw 3s steps(1) infinite}
   @keyframes tw{50%{opacity:.15}}
-  .xp{opacity:0;animation:in .2s steps(1) forwards}
   .woof{opacity:0;animation:woof 6s steps(1) infinite}
   @keyframes woof{0%,55%{opacity:0}56%,80%{opacity:1}81%{opacity:0}}"""
     body = "\n".join(b)
     write("hero.svg", svg(W, H, "Perseo Cardenas - Backend / Full Stack Developer, with Luna the shih tzu", body, css))
-
-
-# ============================================================ STATS
-def stats():
-    W = 840
-    H = 40 + len(STATS) * 30 + 22
-    b = [panel(4, 4, W-8, H-8)]
-    b.append(ptext("STATS", 26, 22, 1, BLUE))
-    for i, (name, val) in enumerate(STATS):
-        y = 42 + i * 30
-        b.append(ptext(name, 30, y + 2, 2, WHITE))
-        for j in range(20):
-            x = 200 + j * 26
-            b.append(f'<rect x="{x}" y="{y}" width="22" height="18" fill="{EDGE2}"/>')
-            if j < val:
-                col = SKY if j == val - 1 else BLUE
-                b.append(f'<rect class="fill" x="{x}" y="{y}" width="22" height="18" fill="{col}" style="animation-delay:{0.2 + i*0.15 + j*0.04:.2f}s"/>')
-        b.append(ptext(f"{val*5:>3}", 760, y + 2, 2, SKY))
-    css = """
-  .fill{opacity:0;animation:in .1s steps(1) forwards}"""
-    write("stats.svg", svg(W, H, "Skill stats: backend, frontend, databases, devops", "\n".join(b), css))
 
 
 # ============================================================ INVENTORY
@@ -328,8 +289,8 @@ def inventory():
     rows_h = len(INVENTORY) * (slot_h + gap)
     H = 44 + rows_h + 10
     b = [panel(4, 4, W-8, H-8)]
-    b.append(ptext("INVENTORY", 26, 22, 1, BLUE))
-    b.append(ptext(f"{sum(len(i) for _, i in INVENTORY)} ITEMS", W-26, 22, 1, MUTED, anchor="end"))
+    b.append(ptext("TECH STACK", 26, 22, 1, BLUE))
+    b.append(ptext(f"{sum(len(i) for _, i in INVENTORY)} TOOLS", W-26, 22, 1, MUTED, anchor="end"))
     for r, (group, items) in enumerate(INVENTORY):
         y = 40 + r * (slot_h + gap)
         b.append(f'<g class="in" style="animation-delay:{0.1 + r*0.15:.2f}s">')
@@ -350,7 +311,7 @@ def inventory():
         dx, dy = col * (slot_w + gap), row * (slot_h + gap)
         frames.append(f"{k*100/n:.1f}%{{transform:translate({dx}px,{dy}px)}}")
     css = "\n  .cur{animation:hop 10s steps(1) infinite}\n  @keyframes hop{" + "".join(frames) + "}"
-    write("inventory.svg", svg(W, H, "Tech stack inventory: Go, TypeScript, NestJS, Next.js, PostgreSQL, Docker and more", "\n".join(b), css))
+    write("inventory.svg", svg(W, H, "Tech stack: Go, TypeScript, NestJS, Next.js, PostgreSQL, Docker and more", "\n".join(b), css))
 
 
 # ============================================================ QUESTS
@@ -457,7 +418,6 @@ def music():
 
 if __name__ == "__main__":
     hero()
-    stats()
     inventory()
     quests()
     music()
