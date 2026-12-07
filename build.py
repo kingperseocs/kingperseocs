@@ -19,11 +19,12 @@ SONGS = [  # (track, artist, time) - UPPERCASE looks best
     ("SUMMER DAYS", "MARTIN GARRIX", "2:43"),
 ]
 INVENTORY = [
-    ("LANGUAGES", [("Go", "GO"), ("Typescript", "TYPESCRIPT"), ("Javascript", "JAVASCRIPT"), ("Php", "PHP"), ("Dart", "DART")]),
-    ("BACKEND", [("Nestjs", "NESTJS"), ("Nodedotjs", "NODE.JS"), ("Express", "EXPRESS"), ("Laravel", "LARAVEL"), ("Jsonwebtokens", "JWT")]),
+    ("LANGUAGES", [("Openjdk", "JAVA"), ("Typescript", "TYPESCRIPT"), ("Go", "GO"), ("Javascript", "JAVASCRIPT"), ("Php", "PHP")]),
+    ("BACKEND", [("Springboot", "SPRING BOOT"), ("Nestjs", "NESTJS"), ("Nodedotjs", "NODE.JS"), ("Express", "EXPRESS"), ("Laravel", "LARAVEL")]),
     ("FRONTEND", [("Nextdotjs", "NEXT.JS"), ("React", "REACT"), ("Astro", "ASTRO"), ("Tailwindcss", "TAILWIND"), ("Shadcnui", "SHADCN/UI")]),
-    ("DATA", [("Postgresql", "POSTGRESQL"), ("Mysql", "MYSQL"), ("Drizzle", "DRIZZLE"), ("Typeorm", "TYPEORM")]),
-    ("DEVOPS", [("Docker", "DOCKER"), ("Githubactions", "GH ACTIONS"), ("Vercel", "VERCEL"), ("Googlecloud", "GOOGLE CLOUD"), ("Git", "GIT")]),
+    ("DATA", [("Postgresql", "POSTGRESQL"), ("Mysql", "MYSQL"), ("Mongodb", "MONGODB"), ("Redis", "REDIS"), ("Typeorm", "TYPEORM")]),
+    ("DEVOPS", [("Docker", "DOCKER"), ("Kubernetes", "KUBERNETES"), ("Githubactions", "GH ACTIONS"), ("Googlecloud", "GOOGLE CLOUD"), ("Git", "GIT")]),
+    ("TESTING & AI", [("Junit5", "JUNIT"), ("Jest", "JEST"), ("Claude", "CLAUDE CODE"), ("Cursor", "CURSOR")]),
 ]
 
 # ============================================================ PALETTE
@@ -224,15 +225,15 @@ LUNA_CSS = """
 
 # ============================================================ HERO
 def hero():
-    W, H = 840, 380
+    W, H = 840, 250
     b = []
     # twinkling stars
-    stars = [(40, 190), (130, 225), (250, 180), (330, 240), (470, 175), (560, 215), (700, 185),
-             (790, 240), (610, 270), (200, 270), (760, 300), (420, 290)]
+    stars = [(40, 30), (130, 60), (250, 20), (300, 170), (470, 12), (560, 186), (700, 20),
+             (790, 70), (630, 180), (200, 150), (780, 120), (420, 186), (270, 95)]
     for i, (sx, sy) in enumerate(stars):
         b.append(f'<rect class="star" x="{sx}" y="{sy}" width="3" height="3" fill="{SKY}" style="animation-delay:{(i*0.53)%3:.2f}s"/>')
     # ground tiles
-    gy = 330
+    gy = 200
     b.append(f'<rect x="0" y="{gy}" width="{W}" height="{H-gy}" fill="{PANEL}"/>')
     b.append(f'<rect x="0" y="{gy}" width="{W}" height="4" fill="{DEEP}"/>')
     for tx in range(0, W, 24):
@@ -240,38 +241,27 @@ def hero():
             off = 12 if (ty // 12) % 2 else 0
             b.append(f'<rect x="{tx+off}" y="{ty}" width="2" height="2" fill="{EDGE}"/>')
 
-    # player card
-    b.append(f'<g class="in">{panel(20, 18, W-40, 136)}')
-    b.append(ptext("PLAYER CARD", 40, 34, 1, BLUE))
-    for i in range(3):
-        b.append(f'<rect x="{W-66 + i*10}" y="34" width="6" height="6" fill="{BLUE if i < 2 else EDGE}"/>')
-    rows = [("NAME", "REY PERSEO CARDENAS", WHITE), ("CLASS", "BACKEND / FULL STACK DEV", WHITE),
-            ("BASE", "LIMA, PERU", WHITE), ("STATUS", "OPEN TO WORK", SKY)]
-    for i, (k, v, col) in enumerate(rows):
-        ry = 54 + i * 22
-        b.append(f'<rect x="36" y="{ry-4}" width="{W-72}" height="20" fill="{EDGE2 if i % 2 == 0 else PANEL}"/>')
-        b.append(ptext(k, 46, ry, 2, BLUE))
-        b.append(ptext(v, 170, ry, 2, col, cls="blink" if k == "STATUS" else ""))
-    b.append("</g>")
-
     # Luna
-    b.append(luna(48, 205))
-    b.append(f'<g class="in" style="animation-delay:.4s">{ptext("LUNA", 108, 342, 2, WHITE, anchor="middle")}'
-             f'{ptext("LV 99 COMPANION", 108, 362, 1, SKY, anchor="middle")}</g>')
+    b.append(luna(48, 75))
+    b.append(f'<g class="in" style="animation-delay:.4s">{ptext("LUNA", 108, 212, 2, WHITE, anchor="middle")}'
+             f'{ptext("LV 99 COMPANION", 108, 232, 1, SKY, anchor="middle")}</g>')
     # speech bubble
-    bub = (f'<g class="woof"><rect x="180" y="180" width="96" height="36" fill="{WHITE}"/>'
-           f'<rect x="176" y="184" width="4" height="28" fill="{WHITE}"/><rect x="276" y="184" width="4" height="28" fill="{WHITE}"/>'
-           f'<rect x="188" y="216" width="10" height="6" fill="{WHITE}"/><rect x="182" y="222" width="6" height="6" fill="{WHITE}"/>'
-           f'{ptext("WOOF!", 228, 191, 2, BG, anchor="middle")}</g>')
+    bub = (f'<g class="woof"><rect x="180" y="50" width="96" height="36" fill="{WHITE}"/>'
+           f'<rect x="176" y="54" width="4" height="28" fill="{WHITE}"/><rect x="276" y="54" width="4" height="28" fill="{WHITE}"/>'
+           f'<rect x="188" y="86" width="10" height="6" fill="{WHITE}"/><rect x="182" y="92" width="6" height="6" fill="{WHITE}"/>'
+           f'{ptext("WOOF!", 228, 61, 2, BG, anchor="middle")}</g>')
     b.append(bub)
 
-    # title banner
-    b.append(f'<g class="in" style="animation-delay:.6s">')
-    b.append(ptext("REY PERSEO", 300, 206, 6, WHITE))
-    b.append(ptext("CARDENAS", 300, 258, 6, BLUE))
+    # name (big) + details (small)
+    b.append(f'<g class="in" style="animation-delay:.3s">')
+    b.append(ptext("REY PERSEO", 300, 34, 6, WHITE))
+    b.append(ptext("CARDENAS", 300, 86, 6, BLUE))
     b.append("</g>")
-    b.append(f'<g class="in" style="animation-delay:1s">{ptext("BUILDING APIS & WEB PRODUCTS", 302, 310, 2, SKY)}</g>')
-    b.append(f'<g class="blink">{ptext("▶ PRESS START", 818, 310, 1, MUTED, anchor="end")}</g>')
+    b.append(f'<g class="in" style="animation-delay:.8s">{ptext("BACKEND DEVELOPER · 2 YEARS EXP", 302, 142, 2, SKY)}</g>')
+    b.append(f'<g class="in" style="animation-delay:1.1s">{ptext("LIMA, PERU", 302, 170, 1, MUTED)}</g>')
+    b.append(f'<g class="blink"><rect x="378" y="170" width="7" height="7" fill="{BLUE}"/>'
+             f'{ptext("OPEN TO WORK", 392, 170, 1, BLUE)}</g>')
+    b.append(f'<g class="blink">{ptext("▶ PRESS START", 818, 170, 1, MUTED, anchor="end")}</g>')
 
     css = LUNA_CSS + """
   .star{animation:tw 3s steps(1) infinite}
@@ -279,7 +269,7 @@ def hero():
   .woof{opacity:0;animation:woof 6s steps(1) infinite}
   @keyframes woof{0%,55%{opacity:0}56%,80%{opacity:1}81%{opacity:0}}"""
     body = "\n".join(b)
-    write("hero.svg", svg(W, H, "Rey Perseo Cardenas - Backend / Full Stack Developer, with Luna the shih tzu", body, css))
+    write("hero.svg", svg(W, H, "Rey Perseo Cardenas - Backend Developer, with Luna the shih tzu", body, css))
 
 
 # ============================================================ INVENTORY
