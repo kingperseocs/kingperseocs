@@ -1,247 +1,464 @@
-"""Genera las SVG animadas del perfil (tema oscuro y claro).
+"""Generates the animated pixel-art SVGs for the GitHub profile README.
 
-Uso: python3 build.py   -> escribe en ./assets/
+Usage:  python3 build.py        -> writes ./assets/*.svg
+
+Edit the CONTENT section below (songs, stats, texts) and run it again.
 """
+import json
 from pathlib import Path
 
-OUT = Path(__file__).parent / "assets"
+ROOT = Path(__file__).parent
+OUT = ROOT / "assets"
 OUT.mkdir(exist_ok=True)
+ICONS = json.loads((ROOT / "icons.json").read_text())  # simple-icons paths (CC0)
 
-THEMES = {
-    "dark": dict(bg="#0d1117", panel="#161b22", border="#30363d", text="#e6edf3",
-                 muted="#8b949e", faint="#21262d", accent="#3fb950",
-                 accent2="#2ea043", cell=("#0e4429", "#006d32", "#26a641", "#39d353")),
-    "light": dict(bg="#ffffff", panel="#f6f8fa", border="#d0d7de", text="#1f2328",
-                  muted="#59636e", faint="#eaeef2", accent="#1a7f37",
-                  accent2="#2da44e", cell=("#9be9a8", "#40c463", "#30a14e", "#216e39")),
-}
-
-SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
-MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
-
-
-def base_css(t):
-    return f"""
-  .sans{{font-family:{SANS}}}
-  .mono{{font-family:{MONO}}}
-  .fade{{opacity:0;animation:fade .7s ease forwards}}
-  @keyframes fade{{from{{opacity:0;transform:translateY(4px)}}to{{opacity:1;transform:none}}}}
-  .blink{{animation:blink 1.1s steps(1) infinite}}
-  @keyframes blink{{50%{{opacity:0}}}}
-  @media (prefers-reduced-motion: reduce){{
-    *{{animation:none!important;opacity:1!important}}
-  }}"""
-
-
-def wipe(id_, x, y, w, h, begin, dur):
-    """clipPath que revela de izquierda a derecha (efecto de tipeo suave)."""
-    return (f'<clipPath id="{id_}"><rect x="{x}" y="{y}" width="0" height="{h}">'
-            f'<animate attributeName="width" from="0" to="{w}" begin="{begin}s" '
-            f'dur="{dur}s" fill="freeze" calcMode="linear"/></rect></clipPath>')
-
-
-# ---------------------------------------------------------------- HERO
-def hero(name, t):
-    W, H = 840, 300
-    c = t["cell"]
-    # cuadrícula tipo contribuciones (derecha)
-    cols, rows, size, gap = 12, 7, 13, 4
-    gx, gy = 600, 72
-    # patrón determinista de celdas "encendidas"
-    lit = {(1, 2): 1, (2, 2): 2, (2, 3): 3, (3, 1): 1, (4, 4): 2, (5, 3): 3,
-           (5, 4): 1, (6, 2): 2, (7, 5): 3, (8, 1): 1, (8, 3): 2, (9, 4): 3,
-           (10, 2): 1, (10, 5): 2, (11, 3): 3, (3, 5): 2, (0, 4): 1, (6, 6): 1,
-           (9, 0): 2, (11, 1): 1}
-    cells = []
-    for i in range(cols):
-        for j in range(rows):
-            x, y = gx + i * (size + gap), gy + j * (size + gap)
-            cells.append(f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="3" fill="{t["faint"]}"/>')
-            if (i, j) in lit:
-                lvl = lit[(i, j)]
-                delay = round((i * 0.37 + j * 0.23) % 6, 2)
-                cells.append(
-                    f'<rect class="cell" x="{x}" y="{y}" width="{size}" height="{size}" rx="3" '
-                    f'fill="{c[lvl]}" style="animation-delay:{delay}s"/>')
-    grid = "\n    ".join(cells)
-    gw = cols * (size + gap) - gap
-    gh = rows * (size + gap) - gap
-
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Perseo Cárdenas — Software Developer">
-  <title>Perseo Cárdenas — Software Developer</title>
-  <style>{base_css(t)}
-  .cell{{opacity:.15;animation:glow 6s ease-in-out infinite}}
-  @keyframes glow{{0%,100%{{opacity:.15}}45%,60%{{opacity:1}}}}
-  .dot{{animation:pulse 2.4s ease-in-out infinite}}
-  @keyframes pulse{{0%,100%{{opacity:1}}50%{{opacity:.35}}}}
-  </style>
-  <defs>
-    {wipe("w1", 32, 52, 260, 24, 0.3, 0.9)}
-  </defs>
-
-  <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="12" fill="{t["bg"]}" stroke="{t["border"]}"/>
-  <!-- barra de ventana -->
-  <g class="fade" style="animation-delay:0s">
-    <circle cx="24" cy="22" r="5" fill="{t["border"]}"/>
-    <circle cx="40" cy="22" r="5" fill="{t["border"]}"/>
-    <circle cx="56" cy="22" r="5" fill="{t["border"]}"/>
-    <text x="{W/2}" y="26" text-anchor="middle" class="mono" font-size="11" fill="{t["muted"]}">~/kingperseocs — zsh</text>
-  </g>
-  <line x1="0" y1="40" x2="{W}" y2="40" stroke="{t["border"]}"/>
-
-  <!-- prompt -->
-  <g clip-path="url(#w1)">
-    <text x="32" y="70" class="mono" font-size="13" fill="{t["accent"]}">perseo@lima<tspan fill="{t["muted"]}">:</tspan><tspan fill="{t["text"]}">~$</tspan> <tspan fill="{t["text"]}">whoami</tspan></text>
-  </g>
-
-  <text x="30" y="122" class="sans fade" font-size="42" font-weight="700" fill="{t["text"]}" letter-spacing="-0.5" style="animation-delay:1.3s">Perseo Cárdenas</text>
-  <text x="32" y="152" class="sans fade" font-size="17" font-weight="600" fill="{t["accent"]}" style="animation-delay:1.6s">Software Developer <tspan fill="{t["muted"]}" font-weight="400">/</tspan> Backend <tspan fill="{t["muted"]}" font-weight="400">/</tspan> Full Stack</text>
-  <text x="32" y="180" class="sans fade" font-size="13.5" fill="{t["muted"]}" style="animation-delay:1.9s">Construyo APIs sólidas y productos web de punta a punta.</text>
-
-  <g class="fade" style="animation-delay:2.2s">
-    <text x="32" y="220" class="mono" font-size="12" fill="{t["text"]}">go <tspan fill="{t["muted"]}">·</tspan> typescript <tspan fill="{t["muted"]}">·</tspan> nestjs <tspan fill="{t["muted"]}">·</tspan> next.js <tspan fill="{t["muted"]}">·</tspan> postgresql <tspan fill="{t["muted"]}">·</tspan> docker</text>
-  </g>
-
-  <g class="fade" style="animation-delay:2.5s">
-    <circle class="dot" cx="37" cy="255" r="4" fill="{t["accent"]}"/>
-    <text x="48" y="259" class="mono" font-size="11.5" fill="{t["muted"]}">Lima, Perú · UTC-5 · abierto a nuevas oportunidades</text>
-    <text x="404" y="259" class="mono blink" font-size="13" fill="{t["accent"]}">▍</text>
-  </g>
-
-  <!-- cuadrícula -->
-  <g class="fade" style="animation-delay:.6s">
-    <text x="{gx}" y="{gy-14}" class="mono" font-size="10.5" fill="{t["muted"]}">// commits &gt; palabras</text>
-    {grid}
-    <text x="{gx+gw}" y="{gy+gh+22}" text-anchor="end" class="mono" font-size="10" fill="{t["muted"]}">menos <tspan fill="{c[0]}">■</tspan> <tspan fill="{c[1]}">■</tspan> <tspan fill="{c[2]}">■</tspan> <tspan fill="{c[3]}">■</tspan> más</text>
-  </g>
-</svg>'''
-    (OUT / f"hero-{name}.svg").write_text(svg, encoding="utf-8")
-
-
-# ---------------------------------------------------------------- STACK
-STACK = [
-    ("lenguajes", ["Go", "TypeScript", "JavaScript", "PHP", "Dart"]),
-    ("backend", ["NestJS", "Node.js", "Express", "Laravel", "JWT"]),
-    ("frontend", ["Next.js", "React", "Astro", "Tailwind CSS", "shadcn/ui"]),
-    ("datos", ["PostgreSQL", "MySQL", "Drizzle ORM", "TypeORM"]),
-    ("devops", ["Docker", "GitHub Actions", "Vercel", "Google Cloud", "Git"]),
+# ============================================================ CONTENT (edit me)
+SPOTIFY_URL = "https://open.spotify.com/"  # <- your Spotify profile or playlist
+SONGS = [  # <- EXAMPLES: replace with your favourite songs (UPPERCASE looks best)
+    ("TRACK ONE", "ARTIST ONE", "3:41"),
+    ("TRACK TWO", "ARTIST TWO", "4:05"),
+    ("TRACK THREE", "ARTIST THREE", "2:58"),
+    ("TRACK FOUR", "ARTIST FOUR", "3:27"),
+]
+STATS = [  # <- skill bars, 0-20 blocks; adjust to taste
+    ("BACKEND", 17),
+    ("FRONTEND", 15),
+    ("DATABASES", 14),
+    ("DEVOPS", 11),
+]
+INVENTORY = [
+    ("LANGUAGES", [("Go", "GO"), ("Typescript", "TYPESCRIPT"), ("Javascript", "JAVASCRIPT"), ("Php", "PHP"), ("Dart", "DART")]),
+    ("BACKEND", [("Nestjs", "NESTJS"), ("Nodedotjs", "NODE.JS"), ("Express", "EXPRESS"), ("Laravel", "LARAVEL"), ("Jsonwebtokens", "JWT")]),
+    ("FRONTEND", [("Nextdotjs", "NEXT.JS"), ("React", "REACT"), ("Astro", "ASTRO"), ("Tailwindcss", "TAILWIND"), ("Shadcnui", "SHADCN/UI")]),
+    ("DATA", [("Postgresql", "POSTGRESQL"), ("Mysql", "MYSQL"), ("Drizzle", "DRIZZLE"), ("Typeorm", "TYPEORM")]),
+    ("DEVOPS", [("Docker", "DOCKER"), ("Githubactions", "GH ACTIONS"), ("Vercel", "VERCEL"), ("Googlecloud", "GOOGLE CLOUD"), ("Git", "GIT")]),
 ]
 
+# ============================================================ PALETTE
+BG = "#06080f"
+PANEL = "#0b1222"
+EDGE = "#1e3a6e"
+EDGE2 = "#132447"
+WHITE = "#ffffff"
+MUTED = "#8ea3c7"
+BLUE = "#4ea1ff"
+SKY = "#9fd0ff"
+DEEP = "#1f5fd1"
 
-def stack(name, t):
+# ============================================================ PIXEL FONT (5x7)
+G = {
+    "A": [" ### ", "#   #", "#   #", "#####", "#   #", "#   #", "#   #"],
+    "B": ["#### ", "#   #", "#   #", "#### ", "#   #", "#   #", "#### "],
+    "C": [" ####", "#    ", "#    ", "#    ", "#    ", "#    ", " ####"],
+    "D": ["#### ", "#   #", "#   #", "#   #", "#   #", "#   #", "#### "],
+    "E": ["#####", "#    ", "#    ", "#### ", "#    ", "#    ", "#####"],
+    "F": ["#####", "#    ", "#    ", "#### ", "#    ", "#    ", "#    "],
+    "G": [" ####", "#    ", "#    ", "#  ##", "#   #", "#   #", " ####"],
+    "H": ["#   #", "#   #", "#   #", "#####", "#   #", "#   #", "#   #"],
+    "I": ["#####", "  #  ", "  #  ", "  #  ", "  #  ", "  #  ", "#####"],
+    "J": ["  ###", "   # ", "   # ", "   # ", "#  # ", "#  # ", " ##  "],
+    "K": ["#   #", "#  # ", "# #  ", "##   ", "# #  ", "#  # ", "#   #"],
+    "L": ["#    ", "#    ", "#    ", "#    ", "#    ", "#    ", "#####"],
+    "M": ["#   #", "## ##", "# # #", "# # #", "#   #", "#   #", "#   #"],
+    "N": ["#   #", "##  #", "# # #", "#  ##", "#   #", "#   #", "#   #"],
+    "O": [" ### ", "#   #", "#   #", "#   #", "#   #", "#   #", " ### "],
+    "P": ["#### ", "#   #", "#   #", "#### ", "#    ", "#    ", "#    "],
+    "Q": [" ### ", "#   #", "#   #", "#   #", "# # #", "#  # ", " ## #"],
+    "R": ["#### ", "#   #", "#   #", "#### ", "# #  ", "#  # ", "#   #"],
+    "S": [" ####", "#    ", "#    ", " ### ", "    #", "    #", "#### "],
+    "T": ["#####", "  #  ", "  #  ", "  #  ", "  #  ", "  #  ", "  #  "],
+    "U": ["#   #", "#   #", "#   #", "#   #", "#   #", "#   #", " ### "],
+    "V": ["#   #", "#   #", "#   #", "#   #", "#   #", " # # ", "  #  "],
+    "W": ["#   #", "#   #", "#   #", "# # #", "# # #", "## ##", "#   #"],
+    "X": ["#   #", "#   #", " # # ", "  #  ", " # # ", "#   #", "#   #"],
+    "Y": ["#   #", "#   #", " # # ", "  #  ", "  #  ", "  #  ", "  #  "],
+    "Z": ["#####", "    #", "   # ", "  #  ", " #   ", "#    ", "#####"],
+    "0": [" ### ", "#   #", "#  ##", "# # #", "##  #", "#   #", " ### "],
+    "1": ["  #  ", " ##  ", "  #  ", "  #  ", "  #  ", "  #  ", " ### "],
+    "2": [" ### ", "#   #", "    #", "   # ", "  #  ", " #   ", "#####"],
+    "3": ["#### ", "    #", "    #", " ### ", "    #", "    #", "#### "],
+    "4": ["#   #", "#   #", "#   #", "#####", "    #", "    #", "    #"],
+    "5": ["#####", "#    ", "#    ", "#### ", "    #", "    #", "#### "],
+    "6": [" ### ", "#    ", "#    ", "#### ", "#   #", "#   #", " ### "],
+    "7": ["#####", "    #", "   # ", "  #  ", "  #  ", "  #  ", "  #  "],
+    "8": [" ### ", "#   #", "#   #", " ### ", "#   #", "#   #", " ### "],
+    "9": [" ### ", "#   #", "#   #", " ####", "    #", "    #", " ### "],
+    " ": ["     "] * 7,
+    ".": ["     "] * 6 + ["  #  "],
+    ",": ["     "] * 5 + ["  #  ", " #   "],
+    ":": ["     ", "  #  ", "     ", "     ", "     ", "  #  ", "     "],
+    "/": ["    #", "    #", "   # ", "  #  ", " #   ", "#    ", "#    "],
+    "-": ["     ", "     ", "     ", " ### ", "     ", "     ", "     "],
+    "_": ["     "] * 6 + ["#####"],
+    "!": ["  #  "] * 5 + ["     ", "  #  "],
+    "?": [" ### ", "#   #", "    #", "   # ", "  #  ", "     ", "  #  "],
+    "&": [" ##  ", "#  # ", "#  # ", " ##  ", "# # #", "#  # ", " ## #"],
+    "+": ["     ", "  #  ", "  #  ", "#####", "  #  ", "  #  ", "     "],
+    "=": ["     ", "     ", "#####", "     ", "#####", "     ", "     "],
+    ">": ["#    ", " #   ", "  #  ", "   # ", "  #  ", " #   ", "#    "],
+    "<": ["    #", "   # ", "  #  ", " #   ", "  #  ", "   # ", "    #"],
+    "'": ["  #  ", "  #  "] + ["     "] * 5,
+    "(": ["   # ", "  #  ", " #   ", " #   ", " #   ", "  #  ", "   # "],
+    ")": [" #   ", "  #  ", "   # ", "   # ", "   # ", "  #  ", " #   "],
+    "%": ["##  #", "##  #", "   # ", "  #  ", " #   ", "#  ##", "#  ##"],
+    "·": ["     ", "     ", "     ", "  #  ", "     ", "     ", "     "],
+    "▶": ["#    ", "##   ", "###  ", "#### ", "###  ", "##   ", "#    "],
+    "♥": ["     ", " # # ", "#####", "#####", " ### ", "  #  ", "     "],
+}
+
+
+def tw(s, scale=2, gap=1):
+    """Pixel width of a string."""
+    return len(s) * (5 + gap) * scale - gap * scale if s else 0
+
+
+def ptext(s, x, y, scale=2, fill=WHITE, gap=1, anchor="start", cls="", style=""):
+    """Render text with the pixel font as a single <path>. (x, y) = top-left."""
+    if anchor == "end":
+        x -= tw(s, scale, gap)
+    elif anchor == "middle":
+        x -= tw(s, scale, gap) / 2
+    x, y = round(x), round(y)
+    d = []
+    for i, ch in enumerate(s.upper()):
+        glyph = G.get(ch, G["?"])
+        ox = x + i * (5 + gap) * scale
+        for r, row in enumerate(glyph):
+            c = 0
+            while c < 5:
+                if row[c] == "#":
+                    start = c
+                    while c < 5 and row[c] == "#":
+                        c += 1
+                    d.append(f"M{ox + start*scale:g} {y + r*scale:g}h{(c-start)*scale:g}v{scale:g}h{-(c-start)*scale:g}z")
+                else:
+                    c += 1
+    c = f' class="{cls}"' if cls else ""
+    st = f' style="{style}"' if style else ""
+    return f'<path{c}{st} fill="{fill}" d="{"".join(d)}"/>'
+
+
+def panel(x, y, w, h, fill=PANEL, edge=EDGE, step=4):
+    """Rectangle with stepped (pixel) corners and a double border."""
+    s = step
+    pts = [(x+s, y), (x+w-s, y), (x+w-s, y+s), (x+w, y+s), (x+w, y+h-s), (x+w-s, y+h-s),
+           (x+w-s, y+h), (x+s, y+h), (x+s, y+h-s), (x, y+h-s), (x, y+s), (x+s, y+s)]
+    p = " ".join(f"{a:g},{b:g}" for a, b in pts)
+    return (f'<polygon points="{p}" fill="{fill}" stroke="{edge}" stroke-width="2"/>'
+            f'<rect x="{x+6}" y="{y+6}" width="{w-12}" height="{h-12}" fill="none" stroke="{EDGE2}" stroke-width="1"/>')
+
+
+def icon(name, x, y, size=24, fill=WHITE):
+    return (f'<path transform="translate({x:g},{y:g}) scale({size/24:g})" fill="{fill}" '
+            f'd="{ICONS[name]}"/>')
+
+
+CSS = """
+  .in{opacity:0;animation:in .5s steps(4) forwards}
+  @keyframes in{to{opacity:1}}
+  .blink{animation:blink 1.2s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important}
+    .in{opacity:1!important}
+  }"""
+
+
+def svg(w, h, title, body, css=""):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{title}">\n'
+            f'<title>{title}</title>\n<style>{CSS}{css}</style>\n'
+            f'<rect width="{w}" height="{h}" fill="{BG}"/>\n{body}\n</svg>\n')
+
+
+def write(name, content):
+    (OUT / name).write_text(content, encoding="utf-8")
+
+
+# ============================================================ LUNA (shih tzu)
+LUNA = [
+    ".......oooooooooo.......",
+    ".....ooWWWWWWWWWWoo.....",
+    "....oWWWWWWWWWWWWWWo....",
+    "...oWWWWWWWWWWWWWWWWo...",
+    "..occWWWWWWWWWWWWWWcco..",
+    ".occccWWWWWWWWWWWWcccco.",
+    ".occdcWWcWWWWWWcWWcdcco.",
+    "occdccWcckWWWWkccWccdcco",
+    "occdccWcckkWWkkccWccdcco",
+    "occdccWWccWWWWccWWccdcco",
+    "occddcWWWWWkkWWWWWcddcco",
+    "occddcWWWWkkkkWWWWcddcco",
+    "occddcWWWWWkkWWWWWcddcco",
+    "occddcgWWWWppWWWWgcddcco",
+    "occdddgWWWWppWWWWgdddcco",
+    ".occddcgWWWWWWWWWgcddco.",
+    "..occcogWWWWWWWWgocccoo.",
+    "...ooooWWWWWWWWWWoooo...",
+    "......oWWWWWWWWWWo......",
+    ".....oWWWWWWWWWWWWo.....",
+    ".....oWWgWWWWWWgWWo.....",
+    ".....oWWgWWWWWWgWWo.....",
+    ".....oWsWWsWWsWWsWo.....",
+    ".....oooooooooooooo.....",
+]
+LUNA_COL = {"o": "#2b3550", "W": "#ffffff", "g": "#dfe6f0", "s": "#b8c2d3",
+            "c": "#ecd3a8", "d": "#d4ae7a", "k": "#111111", "p": "#f08aa0"}
+TAIL = [(19, 18), (20, 17), (21, 16), (21, 17), (20, 18), (22, 15)]  # wagging tail pixels
+
+
+def luna(x, y, px=5):
+    assert all(len(r) == 24 for r in LUNA), "sprite rows must be 24 wide"
+    rects = []
+    for r, row in enumerate(LUNA):
+        for c, ch in enumerate(row):
+            if ch in LUNA_COL:
+                rects.append(f'<rect x="{c*px}" y="{r*px}" width="{px}" height="{px}" fill="{LUNA_COL[ch]}"/>')
+    tail = "".join(f'<rect x="{c*px}" y="{r*px}" width="{px}" height="{px}" fill="{LUNA_COL["W"] if (c, r) != (22, 15) else LUNA_COL["c"]}"/>' for c, r in TAIL)
+    # eyelids: cover upper eye pixels for a quick blink
+    lids = "".join(f'<rect x="{c*px}" y="{7*px}" width="{px}" height="{px}" fill="{LUNA_COL["c"]}"/>' for c in (9, 14))
+    lids += "".join(f'<rect x="{c*px}" y="{8*px}" width="{px}" height="{px}" fill="{LUNA_COL["k"]}"/>' for c in (9, 10, 13, 14))
+    return (f'<g transform="translate({x},{y})"><g class="bob">'
+            f'<g class="tail">{tail}</g>{"".join(rects)}<g class="lid">{lids}</g></g></g>')
+
+
+LUNA_CSS = """
+  .bob{animation:bob 1.6s steps(1) infinite}
+  @keyframes bob{50%{transform:translateY(-5px)}}
+  .tail{animation:tail .5s steps(1) infinite}
+  @keyframes tail{50%{transform:translate(5px,-5px)}}
+  .lid{opacity:0;animation:lid 4.5s steps(1) infinite}
+  @keyframes lid{0%,92%{opacity:0}93%,97%{opacity:1}98%{opacity:0}}"""
+
+
+# ============================================================ HERO
+def hero():
+    W, H = 840, 380
+    b = []
+    # twinkling stars
+    stars = [(40, 190), (130, 225), (250, 180), (330, 240), (470, 175), (560, 215), (700, 185),
+             (790, 240), (610, 270), (200, 270), (760, 300), (420, 290)]
+    for i, (sx, sy) in enumerate(stars):
+        b.append(f'<rect class="star" x="{sx}" y="{sy}" width="3" height="3" fill="{SKY}" style="animation-delay:{(i*0.53)%3:.2f}s"/>')
+    # ground tiles
+    gy = 330
+    b.append(f'<rect x="0" y="{gy}" width="{W}" height="{H-gy}" fill="{PANEL}"/>')
+    b.append(f'<rect x="0" y="{gy}" width="{W}" height="4" fill="{DEEP}"/>')
+    for tx in range(0, W, 24):
+        for ty in range(gy + 10, H, 12):
+            off = 12 if (ty // 12) % 2 else 0
+            b.append(f'<rect x="{tx+off}" y="{ty}" width="2" height="2" fill="{EDGE}"/>')
+
+    # player card
+    b.append(f'<g class="in">{panel(20, 18, W-40, 136)}')
+    b.append(ptext("PLAYER CARD", 40, 34, 1, BLUE))
+    for i in range(3):
+        b.append(f'<rect x="{W-66 + i*10}" y="34" width="6" height="6" fill="{BLUE if i < 2 else EDGE}"/>')
+    rows = [("NAME", "PERSEO CARDENAS", WHITE), ("CLASS", "BACKEND / FULL STACK DEV", WHITE),
+            ("BASE", "LIMA, PERU", WHITE), ("STATUS", "OPEN TO WORK", SKY)]
+    for i, (k, v, col) in enumerate(rows):
+        ry = 54 + i * 22
+        b.append(f'<rect x="36" y="{ry-4}" width="{W-72}" height="20" fill="{EDGE2 if i % 2 == 0 else PANEL}"/>')
+        b.append(ptext(k, 46, ry, 2, BLUE))
+        b.append(ptext(v, 170, ry, 2, col, cls="blink" if k == "STATUS" else ""))
+    # XP bar (right)
+    b.append(ptext("XP", 560, 54, 2, BLUE))
+    for i in range(10):
+        if i < 8:  # 80% XP
+            b.append(f'<rect class="xp" x="{590 + i*20}" y="52" width="16" height="16" fill="{BLUE}" style="animation-delay:{0.4 + i*0.12:.2f}s"/>')
+        b.append(f'<rect x="{590 + i*20}" y="52" width="16" height="16" fill="none" stroke="{EDGE}"/>')
+    b.append(ptext("NEXT: GO + AWS", 590, 78, 1, MUTED))
+    b.append(ptext("MAIN: GO · TS", 560, 98, 2, WHITE))
+    b.append(ptext("GUILD: GITHUB", 560, 120, 2, WHITE))
+    b.append("</g>")
+
+    # Luna
+    b.append(luna(48, 205))
+    b.append(f'<g class="in" style="animation-delay:.4s">{ptext("LUNA", 108, 342, 2, WHITE, anchor="middle")}'
+             f'{ptext("LV 99 COMPANION", 108, 362, 1, SKY, anchor="middle")}</g>')
+    # speech bubble
+    bub = (f'<g class="woof"><rect x="180" y="180" width="96" height="36" fill="{WHITE}"/>'
+           f'<rect x="176" y="184" width="4" height="28" fill="{WHITE}"/><rect x="276" y="184" width="4" height="28" fill="{WHITE}"/>'
+           f'<rect x="188" y="216" width="10" height="6" fill="{WHITE}"/><rect x="182" y="222" width="6" height="6" fill="{WHITE}"/>'
+           f'{ptext("WOOF!", 228, 191, 2, BG, anchor="middle")}</g>')
+    b.append(bub)
+
+    # title banner
+    b.append(f'<g class="in" style="animation-delay:.6s">')
+    b.append(ptext("PERSEO", 300, 206, 6, WHITE))
+    b.append(ptext("CARDENAS", 300, 258, 6, BLUE))
+    b.append("</g>")
+    b.append(f'<g class="in" style="animation-delay:1s">{ptext("BUILDING APIS & WEB PRODUCTS", 302, 310, 2, SKY)}</g>')
+    b.append(f'<g class="blink">{ptext("▶ PRESS START", 818, 310, 1, MUTED, anchor="end")}</g>')
+
+    css = LUNA_CSS + """
+  .star{animation:tw 3s steps(1) infinite}
+  @keyframes tw{50%{opacity:.15}}
+  .xp{opacity:0;animation:in .2s steps(1) forwards}
+  .woof{opacity:0;animation:woof 6s steps(1) infinite}
+  @keyframes woof{0%,55%{opacity:0}56%,80%{opacity:1}81%{opacity:0}}"""
+    body = "\n".join(b)
+    write("hero.svg", svg(W, H, "Perseo Cardenas - Backend / Full Stack Developer, with Luna the shih tzu", body, css))
+
+
+# ============================================================ STATS
+def stats():
     W = 840
-    rowh, top = 44, 26
-    H = top + rowh * len(STACK) + 12
-    char = 7.6  # ancho aprox. de carácter mono a 12px
-    out = []
-    for r, (label, items) in enumerate(STACK):
-        y = top + r * rowh
-        d = 0.15 + r * 0.18
-        out.append(f'<g class="fade" style="animation-delay:{d:.2f}s">')
-        out.append(f'<text x="24" y="{y+19}" class="mono" font-size="12" fill="{t["muted"]}">{label}</text>')
-        out.append(f'<line x1="120" y1="{y+15}" x2="134" y2="{y+15}" stroke="{t["border"]}"/>')
-        x = 146
-        for it in items:
-            w = len(it) * char + 24
-            out.append(f'<rect x="{x}" y="{y}" width="{w:.0f}" height="28" rx="14" fill="{t["panel"]}" stroke="{t["border"]}"/>')
-            out.append(f'<circle cx="{x+13}" cy="{y+14}" r="3" fill="{t["accent"]}"/>')
-            out.append(f'<text x="{x+22}" y="{y+18.5}" class="mono" font-size="12" fill="{t["text"]}">{it}</text>')
-            x += w + 10
-        out.append("</g>")
-    body = "\n  ".join(out)
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Stack tecnológico">
-  <title>Stack: Go, TypeScript, NestJS, Next.js, React, PostgreSQL, Docker y más</title>
-  <style>{base_css(t)}</style>
-  {body}
-</svg>'''
-    (OUT / f"stack-{name}.svg").write_text(svg, encoding="utf-8")
-
-
-# ---------------------------------------------------------------- PROYECTOS
-def card_shell(t, title, lang, lang_color, desc_lines, chips, inner, extra_css=""):
-    W, H = 410, 250
-    desc = "".join(
-        f'<text x="22" y="{74 + i*18}" class="sans" font-size="12.5" fill="{t["muted"]}">{l}</text>'
-        for i, l in enumerate(desc_lines))
-    cx, chip_svg = 22, []
-    for ch in chips:
-        w = len(ch) * 7.0 + 18
-        chip_svg.append(f'<rect x="{cx}" y="214" width="{w:.0f}" height="20" rx="10" fill="none" stroke="{t["border"]}"/>'
-                        f'<text x="{cx + w/2:.1f}" y="227.5" text-anchor="middle" class="mono" font-size="11" fill="{t["muted"]}">{ch}</text>')
-        cx += w + 6
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{title}">
-  <title>{title}</title>
-  <style>{base_css(t)}{extra_css}</style>
-  <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="12" fill="{t["bg"]}" stroke="{t["border"]}"/>
-  <g class="fade">
-    <path transform="translate(22,26)" fill="{t["muted"]}" d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.25.25 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/>
-    <text x="46" y="39" class="sans" font-size="17" font-weight="600" fill="{t["text"]}">{title}</text>
-    <circle cx="{W-22-len(lang)*6.3-10:.0f}" cy="34" r="5" fill="{lang_color}"/>
-    <text x="{W-22}" y="38" text-anchor="end" class="sans" font-size="12" fill="{t["muted"]}">{lang}</text>
-    {desc}
-  </g>
-  <g class="fade" style="animation-delay:.3s">{inner}</g>
-  <g class="fade" style="animation-delay:.5s">{"".join(chip_svg)}</g>
-</svg>'''
-
-
-def golazo(name, t):
-    # mini ledger: filas que aparecen en bucle de 9s
-    rows = [
-        ("POST /wallets/me/deposits", "201", t["accent"]),
-        ("Idempotency-Key: 7f3a…e1", "ok", t["accent"]),
-        ("ledger.sum == wallet.balance", "✓", t["accent"]),
-    ]
-    inner = [f'<rect x="22" y="112" width="366" height="88" rx="8" fill="{t["panel"]}" stroke="{t["border"]}"/>']
-    for i, (l, r, col) in enumerate(rows):
-        y = 136 + i * 24
-        inner.append(
-            f'<g class="row" style="animation-delay:{0.8 + i*0.8:.1f}s">'
-            f'<text x="36" y="{y}" class="mono" font-size="11.5" fill="{t["muted"]}"><tspan fill="{t["accent"]}">›</tspan> {l}</text>'
-            f'<text x="374" y="{y}" text-anchor="end" class="mono" font-size="11.5" fill="{col}">{r}</text></g>')
+    H = 40 + len(STATS) * 30 + 22
+    b = [panel(4, 4, W-8, H-8)]
+    b.append(ptext("STATS", 26, 22, 1, BLUE))
+    for i, (name, val) in enumerate(STATS):
+        y = 42 + i * 30
+        b.append(ptext(name, 30, y + 2, 2, WHITE))
+        for j in range(20):
+            x = 200 + j * 26
+            b.append(f'<rect x="{x}" y="{y}" width="22" height="18" fill="{EDGE2}"/>')
+            if j < val:
+                col = SKY if j == val - 1 else BLUE
+                b.append(f'<rect class="fill" x="{x}" y="{y}" width="22" height="18" fill="{col}" style="animation-delay:{0.2 + i*0.15 + j*0.04:.2f}s"/>')
+        b.append(ptext(f"{val*5:>3}", 760, y + 2, 2, SKY))
     css = """
-  .row{opacity:0;animation:row 9s ease infinite}
-  @keyframes row{0%{opacity:0}6%,85%{opacity:1}95%,100%{opacity:0}}"""
-    svg = card_shell(
-        t, "golazo-api", "Go", "#00ADD8",
-        ["API de apuestas deportivas: usuarios con JWT, billetera en",
-         "soles, depósitos idempotentes y seguros ante concurrencia."],
-        ["Go", "PostgreSQL", "JWT", "Docker", "CI"],
-        "".join(inner), css)
-    (OUT / f"project-golazo-{name}.svg").write_text(svg, encoding="utf-8")
+  .fill{opacity:0;animation:in .1s steps(1) forwards}"""
+    write("stats.svg", svg(W, H, "Skill stats: backend, frontend, databases, devops", "\n".join(b), css))
 
 
-def pos(name, t):
-    items = [("Arroz 1kg", "x2", "9.80"), ("Leche entera", "x1", "4.50"), ("Pan francés", "x6", "1.20")]
-    inner = [f'<rect x="22" y="112" width="366" height="88" rx="8" fill="{t["panel"]}" stroke="{t["border"]}"/>']
-    for i, (n, q, p) in enumerate(items):
-        y = 132 + i * 18
-        inner.append(
-            f'<g class="row" style="animation-delay:{0.8 + i*0.6:.1f}s">'
-            f'<text x="36" y="{y}" class="mono" font-size="11.5" fill="{t["text"]}">{n}</text>'
-            f'<text x="250" y="{y}" class="mono" font-size="11.5" fill="{t["muted"]}">{q}</text>'
-            f'<text x="374" y="{y}" text-anchor="end" class="mono" font-size="11.5" fill="{t["text"]}">S/ {p}</text></g>')
-    inner.append(
-        f'<g class="row" style="animation-delay:2.8s">'
-        f'<line x1="36" y1="178" x2="374" y2="178" stroke="{t["border"]}" stroke-dasharray="3 3"/>'
-        f'<text x="36" y="193" class="mono" font-size="11.5" font-weight="700" fill="{t["accent"]}">TOTAL</text>'
-        f'<text x="374" y="193" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="{t["accent"]}">S/ 15.50</text></g>')
-    css = """
-  .row{opacity:0;animation:row 9s ease infinite}
-  @keyframes row{0%{opacity:0}6%,85%{opacity:1}95%,100%{opacity:0}}"""
-    svg = card_shell(
-        t, "pos-minimarket", "TypeScript", "#3178C6",
-        ["Punto de venta para minimarkets: ventas, productos e",
-         "inventario en una app web rápida. Demo en Vercel."],
-        ["Next.js", "TypeScript", "Drizzle", "shadcn/ui"],
-        "".join(inner), css)
-    (OUT / f"project-pos-{name}.svg").write_text(svg, encoding="utf-8")
+# ============================================================ INVENTORY
+def inventory():
+    W = 840
+    slot_w, slot_h, gap = 116, 70, 8
+    rows_h = len(INVENTORY) * (slot_h + gap)
+    H = 44 + rows_h + 10
+    b = [panel(4, 4, W-8, H-8)]
+    b.append(ptext("INVENTORY", 26, 22, 1, BLUE))
+    b.append(ptext(f"{sum(len(i) for _, i in INVENTORY)} ITEMS", W-26, 22, 1, MUTED, anchor="end"))
+    for r, (group, items) in enumerate(INVENTORY):
+        y = 40 + r * (slot_h + gap)
+        b.append(f'<g class="in" style="animation-delay:{0.1 + r*0.15:.2f}s">')
+        b.append(ptext(group, 26, y + slot_h/2 - 7, 2, BLUE))
+        for i, (ic, label) in enumerate(items):
+            x = 178 + i * (slot_w + gap)
+            b.append(f'<rect x="{x}" y="{y}" width="{slot_w}" height="{slot_h}" fill="{EDGE2}" stroke="{EDGE}" stroke-width="2"/>')
+            b.append(f'<rect x="{x+2}" y="{y+2}" width="{slot_w-4}" height="3" fill="{EDGE}"/>')
+            b.append(icon(ic, x + slot_w/2 - 14, y + 10, 28, WHITE))
+            b.append(ptext(label, x + slot_w/2, y + slot_h - 16, 1, SKY, anchor="middle"))
+        b.append("</g>")
+    # cursor that hops between slots
+    b.append(f'<rect class="cur" x="176" y="38" width="{slot_w+4}" height="{slot_h+4}" fill="none" stroke="{WHITE}" stroke-width="2" stroke-dasharray="8 6"/>')
+    hops = [(0, 0), (1, 1), (3, 2), (2, 4), (0, 3)]
+    n = len(hops)
+    frames = []
+    for k, (col, row) in enumerate(hops):
+        dx, dy = col * (slot_w + gap), row * (slot_h + gap)
+        frames.append(f"{k*100/n:.1f}%{{transform:translate({dx}px,{dy}px)}}")
+    css = "\n  .cur{animation:hop 10s steps(1) infinite}\n  @keyframes hop{" + "".join(frames) + "}"
+    write("inventory.svg", svg(W, H, "Tech stack inventory: Go, TypeScript, NestJS, Next.js, PostgreSQL, Docker and more", "\n".join(b), css))
+
+
+# ============================================================ QUESTS
+def quest(fname, title, status, lines, loot, anim, css_extra):
+    W, H = 840, 224
+    b = [panel(4, 4, W-8, H-8)]
+    b.append(ptext("MAIN QUEST", 26, 22, 1, BLUE))
+    sw = tw(status, 1) + 16
+    b.append(f'<g class="blink"><rect x="{W-26-sw}" y="17" width="{sw}" height="15" fill="{BLUE}"/>'
+             f'{ptext(status, W-26-sw/2, 21, 1, BG, anchor="middle")}</g>')
+    b.append(f'<g class="in">{ptext(title, 26, 44, 4, WHITE)}</g>')
+    for i, ln in enumerate(lines):
+        b.append(f'<g class="in" style="animation-delay:{0.3 + i*0.2:.1f}s">{ptext(ln, 28, 90 + i*22, 2, SKY)}</g>')
+    b.append(ptext("LOOT", 28, 186, 1, MUTED))
+    for i, ic in enumerate(loot):
+        x = 70 + i * 36
+        b.append(f'<rect x="{x}" y="174" width="30" height="30" fill="{EDGE2}" stroke="{EDGE}" stroke-width="2"/>')
+        b.append(icon(ic, x + 5, 179, 20, WHITE))
+    b.append(f'<rect x="608" y="44" width="2" height="160" fill="{EDGE2}"/>')
+    b.append(anim)
+    write(fname, svg(W, H, f"Quest: {title}", "\n".join(b), css_extra))
+
+
+def quests():
+    # golazo-api: coins dropping into a wallet
+    wallet = [f'<g transform="translate(650,72)">']
+    for i in range(3):
+        wallet.append(f'<g class="coin" style="animation-delay:{i*0.9:.1f}s">'
+                      f'<rect x="{54 + i*18}" y="0" width="14" height="14" fill="{SKY}"/><rect x="{58 + i*18}" y="4" width="6" height="6" fill="{BLUE}"/></g>')
+    wallet.append(f'<rect x="20" y="52" width="140" height="70" fill="{DEEP}"/><rect x="20" y="52" width="140" height="10" fill="{BLUE}"/>'
+                  f'<rect x="120" y="76" width="40" height="22" fill="{BLUE}"/><rect x="130" y="83" width="8" height="8" fill="{WHITE}"/>'
+                  f'{ptext("PEN", 30, 82, 2, WHITE)}</g>')
+    wallet.append(f'<g class="plus">{ptext("+50.00", 730, 180, 2, WHITE, anchor="middle")}</g>')
+    css_g = """
+  .coin{opacity:0;animation:drop 2.7s steps(6) infinite}
+  @keyframes drop{0%{opacity:1;transform:translateY(0)}60%{opacity:1;transform:translateY(48px)}61%,100%{opacity:0;transform:translateY(48px)}}
+  .plus{opacity:0;animation:plus 2.7s steps(1) infinite}
+  @keyframes plus{0%,55%{opacity:0}56%,95%{opacity:1}96%{opacity:0}}"""
+    quest("quest-golazo.svg", "GOLAZO-API", "IN PROGRESS",
+          ["SPORTS BETTING API WRITTEN IN GO.",
+           "JWT AUTH, PEN WALLET, IDEMPOTENT DEPOSITS",
+           "AND A CONCURRENCY-SAFE LEDGER."],
+          ["Go", "Postgresql", "Jsonwebtokens", "Docker", "Githubactions"],
+          "".join(wallet), css_g)
+
+    # pos-minimarket: printing receipt
+    items = [("RICE 1KG", "9.80"), ("MILK", "4.50"), ("BREAD X6", "1.20")]
+    r = [f'<g transform="translate(640,56)">',
+         f'<rect x="10" y="0" width="160" height="16" fill="{DEEP}"/><rect x="18" y="5" width="144" height="6" fill="{BG}"/>',
+         '<g class="paper">',
+         f'<rect x="26" y="10" width="128" height="122" fill="{WHITE}"/>']
+    for i, (n, p) in enumerate(items):
+        r.append(ptext(n, 34, 24 + i * 16, 1, BG))
+        r.append(ptext(p, 146, 24 + i * 16, 1, BG, anchor="end"))
+    r.append(f'<rect x="34" y="76" width="112" height="2" fill="{MUTED}"/>')
+    r.append(ptext("TOTAL", 34, 86, 1, DEEP))
+    r.append(ptext("15.50", 146, 86, 1, DEEP, anchor="end"))
+    r.append(ptext("THANK YOU!", 90, 108, 1, MUTED, anchor="middle"))
+    for zx in range(26, 154, 8):
+        r.append(f'<rect x="{zx}" y="132" width="4" height="4" fill="{WHITE}"/>')
+    r.append("</g></g>")
+    css_p = """
+  .paper{clip-path:inset(0 0 100% 0);animation:print 6s steps(12) infinite}
+  @keyframes print{0%{clip-path:inset(0 0 100% 0)}50%,90%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 100% 0)}}"""
+    quest("quest-pos.svg", "POS-MINIMARKET", "LIVE",
+          ["POINT OF SALE FOR MINIMARKETS:",
+           "SALES, PRODUCTS AND STOCK IN A FAST",
+           "WEB APP. PLAYABLE DEMO ON VERCEL."],
+          ["Nextdotjs", "Typescript", "Drizzle", "Shadcnui", "Vercel"],
+          "".join(r), css_p)
+
+
+# ============================================================ SOUNDTRACK
+def music():
+    W = 840
+    H = 66 + len(SONGS) * 34 + 16
+    n = len(SONGS)
+    cyc = n * 3
+    b = [panel(4, 4, W-8, H-8)]
+    b.append(icon("Spotify", 26, 18, 18, BLUE))
+    b.append(ptext("SOUNDTRACK  ·  ON REPEAT WHILE CODING", 52, 24, 1, BLUE))
+    b.append(ptext("TRACK", 70, 48, 1, MUTED))
+    b.append(ptext("ARTIST", 420, 48, 1, MUTED))
+    b.append(ptext("TIME", W-30, 48, 1, MUTED, anchor="end"))
+    for i, (t, a, d) in enumerate(SONGS):
+        y = 62 + i * 34
+        delay = f"animation-delay:{i*3}s"
+        b.append(f'<rect class="hl" x="18" y="{y}" width="{W-36}" height="28" fill="{EDGE2}" style="{delay}"/>')
+        b.append(ptext(f"{i+1:02d}", 30, y + 8, 2, MUTED))
+        b.append(ptext(t, 70, y + 8, 2, WHITE))
+        b.append(ptext(a, 420, y + 8, 2, SKY))
+        b.append(ptext(d, W-30, y + 8, 2, MUTED, anchor="end"))
+        eq = []
+        for k in range(4):
+            eq.append(f'<rect class="bar" x="{360 + k*8}" y="{y+6}" width="5" height="16" fill="{BLUE}" style="animation-delay:{k*0.13:.2f}s"/>')
+        b.append(f'<g class="hl" style="{delay}">{"".join(eq)}</g>')
+    css = f"""
+  .hl{{opacity:0;animation:hl {cyc}s steps(1) infinite}}
+  @keyframes hl{{0%{{opacity:1}}{100/n:.2f}%,100%{{opacity:0}}}}
+  .bar{{transform-box:fill-box;transform-origin:bottom;animation:eq .6s steps(3) infinite alternate}}
+  @keyframes eq{{from{{transform:scaleY(.25)}}to{{transform:scaleY(1)}}}}"""
+    write("music.svg", svg(W, H, "Soundtrack: favourite songs on Spotify", "\n".join(b), css))
 
 
 if __name__ == "__main__":
-    for n, t in THEMES.items():
-        hero(n, t)
-        stack(n, t)
-        golazo(n, t)
-        pos(n, t)
+    hero()
+    stats()
+    inventory()
+    quests()
+    music()
     print("ok:", sorted(p.name for p in OUT.iterdir()))
