@@ -245,7 +245,7 @@ def hero():
     b.append(ptext("PLAYER CARD", 40, 34, 1, BLUE))
     for i in range(3):
         b.append(f'<rect x="{W-66 + i*10}" y="34" width="6" height="6" fill="{BLUE if i < 2 else EDGE}"/>')
-    rows = [("NAME", "PERSEO CARDENAS", WHITE), ("CLASS", "BACKEND / FULL STACK DEV", WHITE),
+    rows = [("NAME", "REY PERSEO CARDENAS", WHITE), ("CLASS", "BACKEND / FULL STACK DEV", WHITE),
             ("BASE", "LIMA, PERU", WHITE), ("STATUS", "OPEN TO WORK", SKY)]
     for i, (k, v, col) in enumerate(rows):
         ry = 54 + i * 22
@@ -267,7 +267,7 @@ def hero():
 
     # title banner
     b.append(f'<g class="in" style="animation-delay:.6s">')
-    b.append(ptext("PERSEO", 300, 206, 6, WHITE))
+    b.append(ptext("REY PERSEO", 300, 206, 6, WHITE))
     b.append(ptext("CARDENAS", 300, 258, 6, BLUE))
     b.append("</g>")
     b.append(f'<g class="in" style="animation-delay:1s">{ptext("BUILDING APIS & WEB PRODUCTS", 302, 310, 2, SKY)}</g>')
@@ -279,7 +279,7 @@ def hero():
   .woof{opacity:0;animation:woof 6s steps(1) infinite}
   @keyframes woof{0%,55%{opacity:0}56%,80%{opacity:1}81%{opacity:0}}"""
     body = "\n".join(b)
-    write("hero.svg", svg(W, H, "Perseo Cardenas - Backend / Full Stack Developer, with Luna the shih tzu", body, css))
+    write("hero.svg", svg(W, H, "Rey Perseo Cardenas - Backend / Full Stack Developer, with Luna the shih tzu", body, css))
 
 
 # ============================================================ INVENTORY

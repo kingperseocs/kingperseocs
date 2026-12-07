@@ -1,10 +1,10 @@
-<img alt="Perseo Cardenas — Backend / Full Stack Developer, with Luna the shih tzu" src="./assets/hero.svg" width="100%">
+<img alt="Rey Perseo Cardenas — Backend / Full Stack Developer, with Luna the shih tzu" src="./assets/hero.svg" width="100%">
 
 <br>
 
 ## 👾 About me
 
-Hey! I'm **Perseo**, a software developer from **Lima, Peru** 🇵🇪. I like building systems that are solid on the inside: consistent data, clear APIs and code that's easy to maintain.
+Hey! I'm **Rey Perseo Cárdenas**, a software developer from **Lima, Peru** 🇵🇪. I like building systems that are solid on the inside: consistent data, clear APIs and code that's easy to maintain.
 
 - ⚙️ &nbsp;I build **backends** with **Go** and **NestJS** on top of **PostgreSQL**.
 - 🧩 &nbsp;I ship **full stack** products end to end with **Next.js** and **TypeScript**.
