@@ -23,7 +23,7 @@ Hey! I'm **Rey Perseo Cárdenas**, a **Backend Developer** from **Lima, Peru** �
 
 ## ⚔️ Main quests
 
-<a href="https://github.com/kingperseocs/golazo-api"><img alt="golazo-api" src="./assets/quest-golazo.svg" width="100%"></a>
+<a href="https://github.com/kingperseocs/reyperseobet-backend"><img alt="reyperseobet-backend" src="./assets/quest-reyperseobet.svg" width="100%"></a>
 
 <a href="https://github.com/kingperseocs/pos-minimarket"><img alt="pos-minimarket" src="./assets/quest-pos.svg" width="100%"></a>
 

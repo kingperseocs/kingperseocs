@@ -324,7 +324,7 @@ def quest(fname, title, status, lines, loot, anim, css_extra):
 
 
 def quests():
-    # golazo-api: coins dropping into a wallet
+    # reyperseobet-backend: coins dropping into a wallet
     wallet = [f'<g transform="translate(650,72)">']
     for i in range(3):
         wallet.append(f'<g class="coin" style="animation-delay:{i*0.9:.1f}s">'
@@ -338,7 +338,7 @@ def quests():
   @keyframes drop{0%{opacity:1;transform:translateY(0)}60%{opacity:1;transform:translateY(48px)}61%,100%{opacity:0;transform:translateY(48px)}}
   .plus{opacity:0;animation:plus 2.7s steps(1) infinite}
   @keyframes plus{0%,55%{opacity:0}56%,95%{opacity:1}96%{opacity:0}}"""
-    quest("quest-golazo.svg", "GOLAZO-API", "IN PROGRESS",
+    quest("quest-reyperseobet.svg", "REYPERSEOBET-BACKEND", "IN PROGRESS",
           ["SPORTS BETTING API WRITTEN IN GO.",
            "JWT AUTH, PEN WALLET, IDEMPOTENT DEPOSITS",
            "AND A CONCURRENCY-SAFE LEDGER."],
