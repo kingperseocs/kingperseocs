@@ -252,10 +252,11 @@ def hero():
 
     # name (big) + details (small)
     b.append(f'<g class="in" style="animation-delay:.3s">')
-    b.append(ptext("REY PERSEO", 300, 34, 6, WHITE))
-    b.append(ptext("CARDENAS", 300, 86, 6, BLUE))
+    b.append(ptext("PERSE", 300, 36, 8, WHITE))
+    b.append(ptext("DEV", 300 + tw("PERSE", 8) + 8, 36, 8, BLUE))
     b.append("</g>")
-    b.append(f'<g class="in" style="animation-delay:.8s">{ptext("BACKEND DEVELOPER · 2 YEARS EXP", 302, 142, 2, SKY)}</g>')
+    b.append(f'<g class="in" style="animation-delay:.8s">{ptext("FULL STACK DEVELOPER · 2+ YEARS", 302, 112, 2, SKY)}</g>')
+    b.append(f'<g class="in" style="animation-delay:1s">{ptext("SYSTEMS ENGINEER · AI-POWERED WORKFLOW", 302, 138, 1, WHITE)}</g>')
     b.append(f'<g class="in" style="animation-delay:1.1s">{ptext("LIMA, PERU", 302, 170, 1, MUTED)}</g>')
     b.append(f'<g class="blink"><rect x="378" y="170" width="7" height="7" fill="{BLUE}"/>'
              f'{ptext("OPEN TO WORK", 392, 170, 1, BLUE)}</g>')
@@ -267,7 +268,7 @@ def hero():
   .woof{opacity:0;animation:woof 6s steps(1) infinite}
   @keyframes woof{0%,55%{opacity:0}56%,80%{opacity:1}81%{opacity:0}}"""
     body = "\n".join(b)
-    write("hero.svg", svg(W, H, "Rey Perseo Cardenas - Backend Developer, with Luna the shih tzu", body, css))
+    write("hero.svg", svg(W, H, "PerseDev - Rey Perseo, Full Stack Developer, with Luna the shih tzu", body, css))
 
 
 # ============================================================ INVENTORY

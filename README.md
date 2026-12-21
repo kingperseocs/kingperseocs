@@ -1,10 +1,14 @@
-<img alt="Rey Perseo Cardenas — Backend Developer, with Luna the shih tzu" src="./assets/hero.svg" width="100%">
+<img alt="PerseDev — Rey Perseo, Full Stack Developer, with Luna the shih tzu" src="./assets/hero.svg" width="100%">
 
 <br>
 
 ## 👾 About me
 
-Hey! I'm **Rey Perseo Cárdenas**, a **Backend Developer** from **Lima, Peru** 🇵🇪 with **2 years of experience** building **microservices** and **REST APIs** with **Java (Spring Boot)**, **TypeScript** and **NestJS**.
+Hey! I'm **Rey Perseo**, a **Systems Engineer** and software developer with **2+ years of experience** in tech. I specialize in **Full Stack** development, working with **TypeScript**, **JavaScript**, **Node.js**, **NestJS**, **React**, **Next.js** and **PostgreSQL**, and I bring **AI tools** into my workflow to boost productivity, analyze problems and build innovative solutions.
+
+I'm curious, self-taught and passionate about learning nonstop. I love experimenting with new technologies, taking on challenges and turning ideas into digital products that create value.
+
+> 💡 I believe in technology where human creativity and artificial intelligence work together to build the future.
 
 - ☁️ &nbsp;I deploy applications to the cloud with **Docker** containers and **Kubernetes**.
 - 🗄️ &nbsp;I work with relational and NoSQL databases — **PostgreSQL**, **MySQL**, **MongoDB** and **Redis** — optimizing queries with indexes.
