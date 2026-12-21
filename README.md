@@ -10,13 +10,6 @@ I'm curious, self-taught and passionate about learning nonstop. I love experimen
 
 > 💡 I believe in technology where human creativity and artificial intelligence work together to build the future.
 
-- ☁️ &nbsp;I deploy applications to the cloud with **Docker** containers and **Kubernetes**.
-- 🗄️ &nbsp;I work with relational and NoSQL databases — **PostgreSQL**, **MySQL**, **MongoDB** and **Redis** — optimizing queries with indexes.
-- 🧱 &nbsp;I apply **clean code** and **DDD**, and automate unit tests with **JUnit** and **Jest** in **CI/CD** pipelines.
-- 🔀 &nbsp;I work under **Scrum** with **Git** (branching and pull requests).
-- 🤖 &nbsp;I use AI tools (**Claude Code**, **Cursor**, **Codex**) to refactor code.
-- 🐶 &nbsp;Co-op partner: **Luna**, my shih tzu and official code reviewer.
-
 <br>
 
 ## 🛠️ Tech stack
