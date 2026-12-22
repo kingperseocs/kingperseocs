@@ -19,12 +19,12 @@ SONGS = [  # (track, artist, time) - UPPERCASE looks best
     ("SUMMER DAYS", "MARTIN GARRIX", "2:43"),
 ]
 INVENTORY = [
-    ("LANGUAGES", [("Openjdk", "JAVA"), ("Typescript", "TYPESCRIPT"), ("Go", "GO"), ("Javascript", "JAVASCRIPT"), ("Php", "PHP")]),
-    ("BACKEND", [("Springboot", "SPRING BOOT"), ("Nestjs", "NESTJS"), ("Nodedotjs", "NODE.JS"), ("Express", "EXPRESS"), ("Laravel", "LARAVEL")]),
-    ("FRONTEND", [("Nextdotjs", "NEXT.JS"), ("React", "REACT"), ("Astro", "ASTRO"), ("Tailwindcss", "TAILWIND"), ("Shadcnui", "SHADCN/UI")]),
-    ("DATA", [("Postgresql", "POSTGRESQL"), ("Mysql", "MYSQL"), ("Mongodb", "MONGODB"), ("Redis", "REDIS"), ("Typeorm", "TYPEORM")]),
-    ("DEVOPS", [("Docker", "DOCKER"), ("Kubernetes", "KUBERNETES"), ("Githubactions", "GH ACTIONS"), ("Googlecloud", "GOOGLE CLOUD"), ("Git", "GIT")]),
-    ("TESTING & AI", [("Junit5", "JUNIT"), ("Jest", "JEST"), ("Claude", "CLAUDE CODE"), ("Cursor", "CURSOR")]),
+    ("Languages", [("Openjdk", "Java"), ("Typescript", "TypeScript"), ("Go", "Go"), ("Javascript", "JavaScript"), ("Php", "PHP")]),
+    ("Backend", [("Springboot", "Spring Boot"), ("Nestjs", "NestJS"), ("Nodedotjs", "Node.js"), ("Express", "Express"), ("Laravel", "Laravel")]),
+    ("Frontend", [("Nextdotjs", "Next.js"), ("React", "React"), ("Astro", "Astro"), ("Tailwindcss", "Tailwind"), ("Shadcnui", "shadcn/ui")]),
+    ("Data", [("Postgresql", "PostgreSQL"), ("Mysql", "MySQL"), ("Mongodb", "MongoDB"), ("Redis", "Redis"), ("Typeorm", "TypeORM")]),
+    ("DevOps", [("Docker", "Docker"), ("Kubernetes", "Kubernetes"), ("Githubactions", "GitHub Actions"), ("Googlecloud", "Google Cloud"), ("Git", "Git")]),
+    ("Testing &amp; AI", [("Junit5", "JUnit"), ("Jest", "Jest"), ("Claude", "Claude Code"), ("Cursor", "Cursor")]),
 ]
 
 # ============================================================ PALETTE
@@ -237,138 +237,124 @@ def hero():
           f'<rect width="{W}" height="{H}" rx="14" fill="{BG}"/>\n' + "\n".join(b) + "\n</svg>\n")
 
 
-# ============================================================ INVENTORY
+# ============================================================ SHARED CARD STYLE (matches hero)
+CARD_CSS = """
+  .up{opacity:0;animation:up .7s ease forwards}
+  @keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;opacity:1!important}}"""
+
+
+def cw(text, size):
+    """Rough width of sans text in px."""
+    return len(text) * size * 0.6
+
+
+def card(name, W, H, title, body, css="", glow=("80%", "40%")):
+    """Write a rounded dark card with dot grid and soft blue glow, like the hero."""
+    gx, gy = glow
+    out = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{title}">\n'
+           f'<title>{title}</title>\n<style>{CARD_CSS}{css}</style>\n'
+           f'''<defs>
+  <radialGradient id="glow" cx="{gx}" cy="{gy}" r="55%">
+    <stop offset="0" stop-color="#1f5fd1" stop-opacity=".22"/>
+    <stop offset="1" stop-color="{BG}" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+    <rect width="1.5" height="1.5" fill="#1b2a47"/>
+  </pattern>
+</defs>
+<rect width="{W}" height="{H}" rx="14" fill="{BG}"/>
+<rect width="{W}" height="{H}" rx="14" fill="url(#dots)"/>
+<rect width="{W}" height="{H}" rx="14" fill="url(#glow)"/>
+<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="{EDGE}"/>\n'''
+           + body + "\n</svg>\n")
+    write(name, out)
+
+
+def label(text, x, y, fill=MUTED, anchor="start"):
+    return (f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="{SANS}" font-size="11" '
+            f'font-weight="600" letter-spacing="1.5" fill="{fill}">{text}</text>')
+
+
+def chip(ic, text, x, y, h=34, size=13):
+    w = cw(text, size) + 46
+    return (f'<rect x="{x}" y="{y}" width="{w:.0f}" height="{h}" rx="10" fill="#0f1a31" stroke="{LINE}"/>'
+            f'{icon(ic, x + 12, y + h/2 - 9, 18, WHITE)}'
+            f'<text x="{x+36}" y="{y + h/2 + 4.5}" font-family="{SANS}" font-size="{size}" fill="{WHITE}">{text}</text>'), w
+
+
+# ============================================================ TECH STACK
 def inventory():
     W = 840
-    slot_w, slot_h, gap = 116, 70, 8
-    rows_h = len(INVENTORY) * (slot_h + gap)
-    H = 44 + rows_h + 10
-    b = [panel(4, 4, W-8, H-8)]
-    b.append(ptext("TECH STACK", 26, 22, 1, BLUE))
-    b.append(ptext(f"{sum(len(i) for _, i in INVENTORY)} TOOLS", W-26, 22, 1, MUTED, anchor="end"))
+    row_h = 48
+    H = 24 + len(INVENTORY) * row_h + 10
+    b = []
     for r, (group, items) in enumerate(INVENTORY):
-        y = 40 + r * (slot_h + gap)
-        b.append(f'<g class="in" style="animation-delay:{0.1 + r*0.15:.2f}s">')
-        b.append(ptext(group, 26, y + slot_h/2 - 7, 2, BLUE))
-        for i, (ic, label) in enumerate(items):
-            x = 178 + i * (slot_w + gap)
-            b.append(f'<rect x="{x}" y="{y}" width="{slot_w}" height="{slot_h}" fill="{EDGE2}" stroke="{EDGE}" stroke-width="2"/>')
-            b.append(f'<rect x="{x+2}" y="{y+2}" width="{slot_w-4}" height="3" fill="{EDGE}"/>')
-            b.append(icon(ic, x + slot_w/2 - 14, y + 10, 28, WHITE))
-            b.append(ptext(label, x + slot_w/2, y + slot_h - 16, 1, SKY, anchor="middle"))
+        y = 24 + r * row_h
+        b.append(f'<g class="up" style="animation-delay:{0.1 + r*0.12:.2f}s">')
+        b.append(f'<text x="32" y="{y+22}" font-family="{SANS}" font-size="13" font-weight="600" fill="{SKY}">{group}</text>')
+        x = 160
+        for ic, name in items:
+            svg_chip, w = chip(ic, name, x, y)
+            b.append(svg_chip)
+            x += w + 8
         b.append("</g>")
-    # cursor that hops between slots
-    b.append(f'<rect class="cur" x="176" y="38" width="{slot_w+4}" height="{slot_h+4}" fill="none" stroke="{WHITE}" stroke-width="2" stroke-dasharray="8 6"/>')
-    hops = [(0, 0), (1, 1), (3, 2), (2, 4), (0, 3)]
-    n = len(hops)
-    frames = []
-    for k, (col, row) in enumerate(hops):
-        dx, dy = col * (slot_w + gap), row * (slot_h + gap)
-        frames.append(f"{k*100/n:.1f}%{{transform:translate({dx}px,{dy}px)}}")
-    css = "\n  .cur{animation:hop 10s steps(1) infinite}\n  @keyframes hop{" + "".join(frames) + "}"
-    write("inventory.svg", svg(W, H, "Tech stack: Go, TypeScript, NestJS, Next.js, PostgreSQL, Docker and more", "\n".join(b), css))
+    card("inventory.svg", W, H, "Tech stack: Java, Spring Boot, TypeScript, NestJS, Next.js, PostgreSQL, Docker and more",
+         "\n".join(b), glow=("85%", "20%"))
 
 
-# ============================================================ QUESTS
-def quest(fname, title, status, lines, loot, anim, css_extra):
-    W, H = 840, 224
-    b = [panel(4, 4, W-8, H-8)]
-    b.append(ptext("MAIN QUEST", 26, 22, 1, BLUE))
-    sw = tw(status, 1) + 16
-    b.append(f'<g class="blink"><rect x="{W-26-sw}" y="17" width="{sw}" height="15" fill="{BLUE}"/>'
-             f'{ptext(status, W-26-sw/2, 21, 1, BG, anchor="middle")}</g>')
-    b.append(f'<g class="in">{ptext(title, 26, 44, 4, WHITE)}</g>')
-    for i, ln in enumerate(lines):
-        b.append(f'<g class="in" style="animation-delay:{0.3 + i*0.2:.1f}s">{ptext(ln, 28, 90 + i*22, 2, SKY)}</g>')
-    b.append(ptext("LOOT", 28, 186, 1, MUTED))
-    for i, ic in enumerate(loot):
-        x = 70 + i * 36
-        b.append(f'<rect x="{x}" y="174" width="30" height="30" fill="{EDGE2}" stroke="{EDGE}" stroke-width="2"/>')
-        b.append(icon(ic, x + 5, 179, 20, WHITE))
-    b.append(f'<rect x="608" y="44" width="2" height="160" fill="{EDGE2}"/>')
-    b.append(anim)
-    write(fname, svg(W, H, f"Quest: {title}", "\n".join(b), css_extra))
+# ============================================================ PROJECTS (compact, two side by side)
+def project(fname, title, status, live, line, tech):
+    W, H = 410, 124
+    sw = cw(status, 11) + 30
+    dot = "#4ade80" if live else SKY
+    b = [f'<g class="up">',
+         f'<text x="24" y="42" font-family="{SANS}" font-size="19" font-weight="700" fill="{WHITE}">{title}</text>',
+         f'<rect x="{W-24-sw:.0f}" y="24" width="{sw:.0f}" height="22" rx="11" fill="#0f2a55" stroke="#1f5fd1"/>',
+         f'<circle class="pulse" cx="{W-24-sw+12:.0f}" cy="35" r="3.5" fill="{dot}"/>',
+         f'<text x="{W-24-sw+21:.0f}" y="39" font-family="{SANS}" font-size="11" font-weight="600" fill="{WHITE}">{status}</text>',
+         f'<text x="24" y="68" font-family="{SANS}" font-size="13" fill="{MUTED}">{line}</text>']
+    for i, ic in enumerate(tech):
+        x = 24 + i * 34
+        b.append(f'<rect x="{x}" y="82" width="28" height="28" rx="8" fill="#0f1a31" stroke="{LINE}"/>'
+                 f'{icon(ic, x + 6, 88, 16, WHITE)}')
+    b.append("</g>")
+    css = """
+  .pulse{animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.3}}"""
+    card(fname, W, H, f"Project: {title}", "\n".join(b), css, glow=("90%", "10%"))
 
 
 def quests():
-    # reyperseobet-backend: coins dropping into a wallet
-    wallet = [f'<g transform="translate(650,72)">']
-    for i in range(3):
-        wallet.append(f'<g class="coin" style="animation-delay:{i*0.9:.1f}s">'
-                      f'<rect x="{54 + i*18}" y="0" width="14" height="14" fill="{SKY}"/><rect x="{58 + i*18}" y="4" width="6" height="6" fill="{BLUE}"/></g>')
-    wallet.append(f'<rect x="20" y="52" width="140" height="70" fill="{DEEP}"/><rect x="20" y="52" width="140" height="10" fill="{BLUE}"/>'
-                  f'<rect x="120" y="76" width="40" height="22" fill="{BLUE}"/><rect x="130" y="83" width="8" height="8" fill="{WHITE}"/>'
-                  f'{ptext("PEN", 30, 82, 2, WHITE)}</g>')
-    wallet.append(f'<g class="plus">{ptext("+50.00", 730, 180, 2, WHITE, anchor="middle")}</g>')
-    css_g = """
-  .coin{opacity:0;animation:drop 2.7s steps(6) infinite}
-  @keyframes drop{0%{opacity:1;transform:translateY(0)}60%{opacity:1;transform:translateY(48px)}61%,100%{opacity:0;transform:translateY(48px)}}
-  .plus{opacity:0;animation:plus 2.7s steps(1) infinite}
-  @keyframes plus{0%,55%{opacity:0}56%,95%{opacity:1}96%{opacity:0}}"""
-    quest("quest-reyperseobet.svg", "REYPERSEOBET-BACKEND", "IN PROGRESS",
-          ["SPORTS BETTING API WRITTEN IN GO.",
-           "JWT AUTH, PEN WALLET, IDEMPOTENT DEPOSITS",
-           "AND A CONCURRENCY-SAFE LEDGER."],
-          ["Go", "Postgresql", "Jsonwebtokens", "Docker", "Githubactions"],
-          "".join(wallet), css_g)
-
-    # pos-minimarket: printing receipt
-    items = [("RICE 1KG", "9.80"), ("MILK", "4.50"), ("BREAD X6", "1.20")]
-    r = [f'<g transform="translate(640,56)">',
-         f'<rect x="10" y="0" width="160" height="16" fill="{DEEP}"/><rect x="18" y="5" width="144" height="6" fill="{BG}"/>',
-         '<g class="paper">',
-         f'<rect x="26" y="10" width="128" height="122" fill="{WHITE}"/>']
-    for i, (n, p) in enumerate(items):
-        r.append(ptext(n, 34, 24 + i * 16, 1, BG))
-        r.append(ptext(p, 146, 24 + i * 16, 1, BG, anchor="end"))
-    r.append(f'<rect x="34" y="76" width="112" height="2" fill="{MUTED}"/>')
-    r.append(ptext("TOTAL", 34, 86, 1, DEEP))
-    r.append(ptext("15.50", 146, 86, 1, DEEP, anchor="end"))
-    r.append(ptext("THANK YOU!", 90, 108, 1, MUTED, anchor="middle"))
-    for zx in range(26, 154, 8):
-        r.append(f'<rect x="{zx}" y="132" width="4" height="4" fill="{WHITE}"/>')
-    r.append("</g></g>")
-    css_p = """
-  .paper{clip-path:inset(0 0 100% 0);animation:print 6s steps(12) infinite}
-  @keyframes print{0%{clip-path:inset(0 0 100% 0)}50%,90%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 100% 0)}}"""
-    quest("quest-pos.svg", "POS-MINIMARKET", "LIVE",
-          ["POINT OF SALE FOR MINIMARKETS:",
-           "SALES, PRODUCTS AND STOCK IN A FAST",
-           "WEB APP. PLAYABLE DEMO ON VERCEL."],
-          ["Nextdotjs", "Typescript", "Drizzle", "Shadcnui", "Vercel"],
-          "".join(r), css_p)
+    project("quest-reyperseobet.svg", "reyperseobet-backend", "In progress", False,
+            "Sports betting API in Go with a safe wallet.",
+            ["Go", "Postgresql", "Docker"])
+    project("quest-pos.svg", "pos-minimarket", "Live demo", True,
+            "Point of sale web app for minimarkets.",
+            ["Nextdotjs", "Typescript", "Vercel"])
 
 
 # ============================================================ SOUNDTRACK
 def music():
     W = 840
-    H = 66 + len(SONGS) * 34 + 16
     n = len(SONGS)
-    cyc = n * 3
-    b = [panel(4, 4, W-8, H-8)]
-    b.append(icon("Spotify", 26, 18, 18, BLUE))
-    b.append(ptext("SOUNDTRACK  ·  ON REPEAT WHILE CODING", 52, 24, 1, BLUE))
-    b.append(ptext("TRACK", 70, 48, 1, MUTED))
-    b.append(ptext("ARTIST", 420, 48, 1, MUTED))
-    b.append(ptext("TIME", W-30, 48, 1, MUTED, anchor="end"))
+    H = 76 + n * 44 + 16
+    b = [icon("Spotify", 32, 21, 18, "#1db954"), label("ON REPEAT WHILE CODING", 58, 35)]
     for i, (t, a, d) in enumerate(SONGS):
-        y = 62 + i * 34
-        delay = f"animation-delay:{i*3}s"
-        b.append(f'<rect class="hl" x="18" y="{y}" width="{W-36}" height="28" fill="{EDGE2}" style="{delay}"/>')
-        b.append(ptext(f"{i+1:02d}", 30, y + 8, 2, MUTED))
-        b.append(ptext(t, 70, y + 8, 2, WHITE))
-        b.append(ptext(a, 420, y + 8, 2, SKY))
-        b.append(ptext(d, W-30, y + 8, 2, MUTED, anchor="end"))
-        eq = []
+        y = 58 + i * 44
+        b.append(f'<g class="up" style="animation-delay:{0.1 + i*0.12:.2f}s">'
+                 f'<rect x="24" y="{y}" width="{W-48}" height="38" rx="10" fill="#0f1a31" stroke="{LINE}"/>'
+                 f'<text x="44" y="{y+24}" font-family="{SANS}" font-size="12" fill="{MUTED}">{i+1:02d}</text>'
+                 f'<text x="76" y="{y+24}" font-family="{SANS}" font-size="15" font-weight="600" fill="{WHITE}">{t.title()}</text>'
+                 f'<text x="380" y="{y+24}" font-family="{SANS}" font-size="14" fill="{SKY}">{a.title()}</text>'
+                 f'<text x="{W-44}" y="{y+24}" text-anchor="end" font-family="{SANS}" font-size="13" fill="{MUTED}">{d}</text>')
         for k in range(4):
-            eq.append(f'<rect class="bar" x="{360 + k*8}" y="{y+6}" width="5" height="16" fill="{BLUE}" style="animation-delay:{k*0.13:.2f}s"/>')
-        b.append(f'<g class="hl" style="{delay}">{"".join(eq)}</g>')
-    css = f"""
-  .hl{{opacity:0;animation:hl {cyc}s steps(1) infinite}}
-  @keyframes hl{{0%{{opacity:1}}{100/n:.2f}%,100%{{opacity:0}}}}
-  .bar{{transform-box:fill-box;transform-origin:bottom;animation:eq .6s steps(3) infinite alternate}}
-  @keyframes eq{{from{{transform:scaleY(.25)}}to{{transform:scaleY(1)}}}}"""
-    write("music.svg", svg(W, H, "Soundtrack: favourite songs on Spotify", "\n".join(b), css))
+            b.append(f'<rect class="bar" x="{W-120 + k*7}" y="{y+11}" width="4" height="16" rx="2" fill="{BLUE}" style="animation-delay:{(k*0.17 + i*0.3):.2f}s"/>')
+        b.append("</g>")
+    css = """
+  .bar{transform-box:fill-box;transform-origin:bottom;animation:eq .8s ease-in-out infinite alternate}
+  @keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}"""
+    card("music.svg", W, H, "Soundtrack: Linkin Park and Martin Garrix", "\n".join(b), css, glow=("15%", "30%"))
 
 
 if __name__ == "__main__":

@@ -18,13 +18,12 @@ I'm curious, self-taught and passionate about learning nonstop. I love experimen
 
 <br>
 
-## ⚔️ Main quests
+## 🚀 Featured projects
 
-<a href="https://github.com/kingperseocs/reyperseobet-backend"><img alt="reyperseobet-backend" src="./assets/quest-reyperseobet.svg" width="100%"></a>
-
-<a href="https://github.com/kingperseocs/pos-minimarket"><img alt="pos-minimarket" src="./assets/quest-pos.svg" width="100%"></a>
-
-<sub>🕹️ &nbsp;<a href="https://pos-minimarket-sage.vercel.app">Play the pos-minimarket demo</a></sub>
+<p>
+  <a href="https://github.com/kingperseocs/reyperseobet-backend"><img alt="reyperseobet-backend" src="./assets/quest-reyperseobet.svg" width="49%"></a>
+  <a href="https://github.com/kingperseocs/pos-minimarket"><img alt="pos-minimarket" src="./assets/quest-pos.svg" width="49%"></a>
+</p>
 
 <br>
 
@@ -34,6 +33,6 @@ I'm curious, self-taught and passionate about learning nonstop. I love experimen
 
 <br>
 
-## 📫 Party up
+## 📫 Contact
 
 💼 [LinkedIn](https://www.linkedin.com/in/rey-perseo-cardenas-sanchez-4a7138221) &nbsp;·&nbsp; 🎵 [TikTok](https://www.tiktok.com/@reyperseo) &nbsp;·&nbsp; 🐙 [GitHub](https://github.com/kingperseocs)
