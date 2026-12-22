@@ -1,4 +1,4 @@
-<img alt="PerseDev — Rey Perseo, Full Stack Developer, with Luna the shih tzu" src="./assets/hero.svg" width="100%">
+<img alt="PerseDev — Full Stack Developer + AI" src="./assets/hero.svg" width="100%">
 
 <br>
 

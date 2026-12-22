@@ -167,108 +167,74 @@ def write(name, content):
     (OUT / name).write_text(content, encoding="utf-8")
 
 
-# ============================================================ LUNA (shih tzu)
-LUNA = [
-    ".......oooooooooo.......",
-    ".....ooWWWWWWWWWWoo.....",
-    "....oWWWWWWWWWWWWWWo....",
-    "...oWWWWWWWWWWWWWWWWo...",
-    "..occWWWWWWWWWWWWWWcco..",
-    ".occccWWWWWWWWWWWWcccco.",
-    ".occdcWWcWWWWWWcWWcdcco.",
-    "occdccWcckWWWWkccWccdcco",
-    "occdccWcckkWWkkccWccdcco",
-    "occdccWWccWWWWccWWccdcco",
-    "occddcWWWWWkkWWWWWcddcco",
-    "occddcWWWWkkkkWWWWcddcco",
-    "occddcWWWWWkkWWWWWcddcco",
-    "occddcgWWWWppWWWWgcddcco",
-    "occdddgWWWWppWWWWgdddcco",
-    ".occddcgWWWWWWWWWgcddco.",
-    "..occcogWWWWWWWWgocccoo.",
-    "...ooooWWWWWWWWWWoooo...",
-    "......oWWWWWWWWWWo......",
-    ".....oWWWWWWWWWWWWo.....",
-    ".....oWWgWWWWWWgWWo.....",
-    ".....oWWgWWWWWWgWWo.....",
-    ".....oWsWWsWWsWWsWo.....",
-    ".....oooooooooooooo.....",
-]
-LUNA_COL = {"o": "#2b3550", "W": "#ffffff", "g": "#dfe6f0", "s": "#b8c2d3",
-            "c": "#ecd3a8", "d": "#d4ae7a", "k": "#111111", "p": "#f08aa0"}
-TAIL = [(19, 18), (20, 17), (21, 16), (21, 17), (20, 18), (22, 15)]  # wagging tail pixels
-
-
-def luna(x, y, px=5):
-    assert all(len(r) == 24 for r in LUNA), "sprite rows must be 24 wide"
-    rects = []
-    for r, row in enumerate(LUNA):
-        for c, ch in enumerate(row):
-            if ch in LUNA_COL:
-                rects.append(f'<rect x="{c*px}" y="{r*px}" width="{px}" height="{px}" fill="{LUNA_COL[ch]}"/>')
-    tail = "".join(f'<rect x="{c*px}" y="{r*px}" width="{px}" height="{px}" fill="{LUNA_COL["W"] if (c, r) != (22, 15) else LUNA_COL["c"]}"/>' for c, r in TAIL)
-    # eyelids: cover upper eye pixels for a quick blink
-    lids = "".join(f'<rect x="{c*px}" y="{7*px}" width="{px}" height="{px}" fill="{LUNA_COL["c"]}"/>' for c in (9, 14))
-    lids += "".join(f'<rect x="{c*px}" y="{8*px}" width="{px}" height="{px}" fill="{LUNA_COL["k"]}"/>' for c in (9, 10, 13, 14))
-    return (f'<g transform="translate({x},{y})"><g class="bob">'
-            f'<g class="tail">{tail}</g>{"".join(rects)}<g class="lid">{lids}</g></g></g>')
-
-
-LUNA_CSS = """
-  .bob{animation:bob 1.6s steps(1) infinite}
-  @keyframes bob{50%{transform:translateY(-5px)}}
-  .tail{animation:tail .5s steps(1) infinite}
-  @keyframes tail{50%{transform:translate(5px,-5px)}}
-  .lid{opacity:0;animation:lid 4.5s steps(1) infinite}
-  @keyframes lid{0%,92%{opacity:0}93%,97%{opacity:1}98%{opacity:0}}"""
-
-
 # ============================================================ HERO
+SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+LINE = "#2b4f8f"
+
+
+def glyph(kind, cx, cy):
+    """Generic line icons for the hero flow: screen, code, ai (robot), data."""
+    st = f'fill="none" stroke="{WHITE}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+    if kind == "screen":
+        return (f'<rect x="{cx-15}" y="{cy-12}" width="30" height="20" rx="3" {st}/>'
+                f'<path d="M{cx-6},{cy+14} H{cx+6} M{cx},{cy+8} V{cy+14}" {st}/>')
+    if kind == "code":
+        return (f'<path d="M{cx-8},{cy-9} L{cx-16},{cy} L{cx-8},{cy+9} M{cx+8},{cy-9} L{cx+16},{cy} L{cx+8},{cy+9}" {st}/>'
+                f'<path d="M{cx+4},{cy-12} L{cx-4},{cy+12}" fill="none" stroke="{SKY}" stroke-width="2" stroke-linecap="round"/>')
+    if kind == "ai":
+        return (f'<rect x="{cx-13}" y="{cy-8}" width="26" height="20" rx="5" {st}/>'
+                f'<path d="M{cx},{cy-8} V{cy-14}" {st}/><circle cx="{cx}" cy="{cy-16}" r="2.2" fill="{SKY}"/>'
+                f'<circle class="eye" cx="{cx-5}" cy="{cy+1}" r="2.4" fill="{SKY}"/><circle class="eye" cx="{cx+5}" cy="{cy+1}" r="2.4" fill="{SKY}"/>'
+                f'<path d="M{cx-17},{cy-1} V{cy+5} M{cx+17},{cy-1} V{cy+5}" {st}/>')
+    return (f'<ellipse cx="{cx}" cy="{cy-10}" rx="13" ry="5" {st}/>'
+            f'<path d="M{cx-13},{cy-10} V{cy+10} A13,5 0 0 0 {cx+13},{cy+10} V{cy-10}" {st}/>'
+            f'<path d="M{cx-13},{cy} A13,5 0 0 0 {cx+13},{cy}" {st}/>')
+
+
 def hero():
-    W, H = 840, 250
-    b = []
-    # twinkling stars
-    stars = [(40, 30), (130, 60), (250, 20), (300, 170), (470, 12), (560, 186), (700, 20),
-             (790, 70), (630, 180), (200, 150), (780, 120), (420, 186), (270, 95)]
-    for i, (sx, sy) in enumerate(stars):
-        b.append(f'<rect class="star" x="{sx}" y="{sy}" width="3" height="3" fill="{SKY}" style="animation-delay:{(i*0.53)%3:.2f}s"/>')
-    # ground tiles
-    gy = 200
-    b.append(f'<rect x="0" y="{gy}" width="{W}" height="{H-gy}" fill="{PANEL}"/>')
-    b.append(f'<rect x="0" y="{gy}" width="{W}" height="4" fill="{DEEP}"/>')
-    for tx in range(0, W, 24):
-        for ty in range(gy + 10, H, 12):
-            off = 12 if (ty // 12) % 2 else 0
-            b.append(f'<rect x="{tx+off}" y="{ty}" width="2" height="2" fill="{EDGE}"/>')
+    W, H = 840, 260
+    b = [f'''<defs>
+  <radialGradient id="glow" cx="76%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#1f5fd1" stop-opacity=".30"/>
+    <stop offset="1" stop-color="{BG}" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+    <rect width="1.5" height="1.5" fill="#1b2a47"/>
+  </pattern>
+</defs>
+<rect width="{W}" height="{H}" fill="url(#dots)"/>
+<rect width="{W}" height="{H}" fill="url(#glow)"/>
+<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="{EDGE}"/>''']
 
-    # Luna
-    b.append(luna(48, 75))
-    # speech bubble
-    bub = (f'<g class="woof"><rect x="180" y="50" width="96" height="36" fill="{WHITE}"/>'
-           f'<rect x="176" y="54" width="4" height="28" fill="{WHITE}"/><rect x="276" y="54" width="4" height="28" fill="{WHITE}"/>'
-           f'<rect x="188" y="86" width="10" height="6" fill="{WHITE}"/><rect x="182" y="92" width="6" height="6" fill="{WHITE}"/>'
-           f'{ptext("WOOF!", 228, 61, 2, BG, anchor="middle")}</g>')
-    b.append(bub)
+    # left: identity
+    b.append(f'<g class="up">{ptext("PERSE", 48, 70, 7, WHITE)}'
+             f'{ptext("DEV", 48 + tw("PERSE", 7) + 7, 70, 7, BLUE)}</g>')
+    b.append(f'<text class="up" style="animation-delay:.25s" x="48" y="158" font-family="{SANS}" font-size="24" font-weight="600" fill="{WHITE}">Full Stack Developer <tspan fill="{BLUE}">+ AI</tspan></text>')
+    b.append(f'<text class="up" style="animation-delay:.45s" x="48" y="190" font-family="{SANS}" font-size="14" fill="{MUTED}">Lima, Perú</text>')
 
-    # name (big) + details (small)
-    b.append(f'<g class="in" style="animation-delay:.3s">')
-    b.append(ptext("PERSE", 300, 36, 8, WHITE))
-    b.append(ptext("DEV", 300 + tw("PERSE", 8) + 8, 36, 8, BLUE))
-    b.append("</g>")
-    b.append(f'<g class="in" style="animation-delay:.8s">{ptext("FULL STACK DEVELOPER · 2+ YEARS", 302, 112, 2, SKY)}</g>')
-    b.append(f'<g class="in" style="animation-delay:1s">{ptext("SYSTEMS ENGINEER · AI-POWERED WORKFLOW", 302, 138, 1, WHITE)}</g>')
-    b.append(f'<g class="in" style="animation-delay:1.1s">{ptext("LIMA, PERU", 302, 170, 1, MUTED)}</g>')
-    b.append(f'<g class="blink"><rect x="378" y="170" width="7" height="7" fill="{BLUE}"/>'
-             f'{ptext("OPEN TO WORK", 392, 170, 1, BLUE)}</g>')
-    b.append(f'<g class="blink">{ptext("▶ PRESS START", 818, 170, 1, MUTED, anchor="end")}</g>')
+    # right: screen -> code -> AI -> data, with packets flowing along the links
+    cy, size = 130, 60
+    nodes = [(480, "screen"), (572, "code"), (664, "ai"), (756, "data")]
+    for i in range(len(nodes) - 1):
+        x1, x2 = nodes[i][0] + size/2, nodes[i+1][0] - size/2
+        b.append(f'<path id="l{i}" d="M{x1},{cy} L{x2},{cy}" stroke="{LINE}" stroke-width="2" stroke-dasharray="4 5"/>')
+        b.append(f'<circle r="4" fill="{SKY}"><animateMotion dur="1.4s" begin="{i*0.5}s" repeatCount="indefinite"><mpath href="#l{i}"/></animateMotion></circle>')
+    for i, (cx, kind) in enumerate(nodes):
+        b.append(f'<g class="up" style="animation-delay:{.3 + i*.15:.2f}s">'
+                 f'<rect x="{cx-size/2}" y="{cy-size/2}" width="{size}" height="{size}" rx="16" fill="#0f1a31" stroke="{LINE}" stroke-width="1.5"/>'
+                 f'{glyph(kind, cx, cy)}</g>')
 
-    css = LUNA_CSS + """
-  .star{animation:tw 3s steps(1) infinite}
-  @keyframes tw{50%{opacity:.15}}
-  .woof{opacity:0;animation:woof 6s steps(1) infinite}
-  @keyframes woof{0%,55%{opacity:0}56%,80%{opacity:1}81%{opacity:0}}"""
-    body = "\n".join(b)
-    write("hero.svg", svg(W, H, "PerseDev - Rey Perseo, Full Stack Developer, with Luna the shih tzu", body, css))
+    css = """
+  .up{opacity:0;animation:up .7s ease forwards}
+  @keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .eye{animation:eye 4s steps(1) infinite}
+  @keyframes eye{0%,90%{opacity:1}91%,95%{opacity:0}96%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;opacity:1!important}}"""
+    title = "PerseDev - Full Stack Developer + AI"
+    write("hero.svg",
+          f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{title}">\n'
+          f'<title>{title}</title>\n<style>{css}</style>\n'
+          f'<rect width="{W}" height="{H}" rx="14" fill="{BG}"/>\n' + "\n".join(b) + "\n</svg>\n")
 
 
 # ============================================================ INVENTORY
