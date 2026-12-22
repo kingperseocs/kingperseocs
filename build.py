@@ -18,13 +18,25 @@ SONGS = [  # (track, artist, time) - UPPERCASE looks best
     ("IN THE END", "LINKIN PARK", "3:36"),
     ("SUMMER DAYS", "MARTIN GARRIX", "2:43"),
 ]
-INVENTORY = [
-    ("Languages", [("Openjdk", "Java"), ("Typescript", "TypeScript"), ("Go", "Go"), ("Javascript", "JavaScript"), ("Php", "PHP")]),
-    ("Backend", [("Springboot", "Spring Boot"), ("Nestjs", "NestJS"), ("Nodedotjs", "Node.js"), ("Express", "Express"), ("Laravel", "Laravel")]),
-    ("Frontend", [("Nextdotjs", "Next.js"), ("React", "React"), ("Astro", "Astro"), ("Tailwindcss", "Tailwind"), ("Shadcnui", "shadcn/ui")]),
-    ("Data", [("Postgresql", "PostgreSQL"), ("Mysql", "MySQL"), ("Mongodb", "MongoDB"), ("Redis", "Redis"), ("Typeorm", "TypeORM")]),
-    ("DevOps", [("Docker", "Docker"), ("Kubernetes", "Kubernetes"), ("Githubactions", "GitHub Actions"), ("Googlecloud", "Google Cloud"), ("Git", "Git")]),
-    ("Testing &amp; AI", [("Junit5", "JUnit"), ("Jest", "Jest"), ("Claude", "Claude Code"), ("Cursor", "Cursor")]),
+INVENTORY = [  # (area, rows of chips) - each language sits next to its frameworks
+    ("Backend", [
+        [("Openjdk", "Java"), ("Springboot", "Spring Boot"), ("Go", "Go"), ("Php", "PHP"), ("Laravel", "Laravel")],
+        [("Nodedotjs", "Node.js"), ("Nestjs", "NestJS"), ("Express", "Express")],
+    ]),
+    ("Frontend", [
+        [("Typescript", "TypeScript"), ("Javascript", "JavaScript"), ("React", "React"), ("Nextdotjs", "Next.js")],
+        [("Astro", "Astro"), ("Tailwindcss", "Tailwind"), ("Shadcnui", "shadcn/ui")],
+    ]),
+    ("Database", [
+        [("Postgresql", "PostgreSQL"), ("Mysql", "MySQL"), ("Microsoftsqlserver", "SQL Server")],
+        [("Mongodb", "MongoDB"), ("Redis", "Redis"), ("Typeorm", "TypeORM")],
+    ]),
+    ("DevOps", [
+        [("Docker", "Docker"), ("Kubernetes", "Kubernetes"), ("Githubactions", "GitHub Actions"), ("Git", "Git")],
+        [("Amazonaws", "AWS"), ("Googlecloud", "Google Cloud")],
+    ]),
+    ("Testing", [[("Junit5", "JUnit"), ("Jest", "Jest")]]),
+    ("AI", [[("Claude", "Claude Code"), ("Cursor", "Cursor")]]),
 ]
 
 # ============================================================ PALETTE
@@ -286,19 +298,24 @@ def chip(ic, text, x, y, h=34, size=13):
 # ============================================================ TECH STACK
 def inventory():
     W = 840
-    row_h = 48
-    H = 24 + len(INVENTORY) * row_h + 10
+    chip_h, row_gap, pad = 34, 8, 14  # pad: space above and below each area's divider
     b = []
-    for r, (group, items) in enumerate(INVENTORY):
-        y = 24 + r * row_h
-        b.append(f'<g class="up" style="animation-delay:{0.1 + r*0.12:.2f}s">')
+    y = 24
+    for g, (group, rows) in enumerate(INVENTORY):
+        b.append(f'<g class="up" style="animation-delay:{0.1 + g*0.12:.2f}s">')
+        if g:
+            b.append(f'<path d="M32 {y - pad}.5H{W - 32}" stroke="{EDGE2}"/>')
         b.append(f'<text x="32" y="{y+22}" font-family="{SANS}" font-size="13" font-weight="600" fill="{SKY}">{group}</text>')
-        x = 160
-        for ic, name in items:
-            svg_chip, w = chip(ic, name, x, y)
-            b.append(svg_chip)
-            x += w + 8
+        for items in rows:
+            x = 160
+            for ic, name in items:
+                svg_chip, w = chip(ic, name, x, y)
+                b.append(svg_chip)
+                x += w + 8
+            y += chip_h + row_gap
         b.append("</g>")
+        y += 2 * pad - row_gap
+    H = y - 2 * pad + 24
     card("inventory.svg", W, H, "Tech stack: Java, Spring Boot, TypeScript, NestJS, Next.js, PostgreSQL, Docker and more",
          "\n".join(b), glow=("85%", "20%"))
 
